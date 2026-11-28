@@ -382,7 +382,7 @@ body.play .note{min-height:0;flex:0 1 auto;font-size:clamp(12px,1.9dvh,15px)}
 /* Mektubat PDF okuyucu */
 #mkOv{position:fixed;inset:0;z-index:2147481000;display:none;background:#fff;color:#fff;font-family:inherit;touch-action:none;overscroll-behavior:contain}
 #mkOv.on{display:flex;flex-direction:column}
-#mkOv .mk-view{position:relative;flex:1;min-height:0;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent}
+#mkOv .mk-view{position:relative;flex:1;min-height:0;background:#fff;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent}
 #mkOv .mk-pg{position:relative;line-height:0}
 #mkOv canvas{display:block;background:#fff}
 #mkOv .mk-top{flex:none;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 8px 8px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#1d1465;box-shadow:0 1px 0 #4a3bb5}
@@ -1848,7 +1848,7 @@ html body #sLogin#sLogin#sLogin #hcBg::after{background:var(--v7bg) right top/ca
 (function(){
   var PARTS=[{f:'mektubat.pdf',n:1}];
   var TOTAL=0;PARTS.forEach(function(p){TOTAL+=p.n});
-  var KEY='mektubat_page',CKEY='mektubat_crop',LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  var KEY='mektubat_page',CKEY='mektubat_hx',LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
   var $=function(i){return document.getElementById(i)};
   var ov=$('mkOv'),view=$('mkView'),box=$('mkPg'),msg=$('mkMsg'),inp=$('mkInp'),bPrev=$('mkPrev'),bNext=$('mkNext');
   var cur=1,token=0,task=null,docs=[],libP=null,msgT=0,rsT=0,lastSwipe=0,crop=null;
@@ -1893,11 +1893,16 @@ html body #sLogin#sLogin#sLogin #hcBg::after{background:var(--v7bg) right top/ca
       return{l:l/w,t:t/h,r:(r+1)/w,b:(b+1)/h};
     });
   }
-  function mergeCrop(bb){
-    if(!bb)return;
-    var P=0.025,n={l:Math.max(0,bb.l-P),t:Math.max(0,bb.t-P),r:Math.min(1,bb.r+P),b:Math.min(1,bb.b+P)};
-    if(!crop){crop=n}else{crop={l:Math.min(crop.l,n.l),t:Math.min(crop.t,n.t),r:Math.max(crop.r,n.r),b:Math.max(crop.b,n.b)}}
-    try{localStorage.setItem(CKEY,JSON.stringify(crop))}catch(e){}
+  /* yatay: gövde sayfalarının ortak yazı genişliği; dikey: her sayfanın kendi yazı alanı */
+  function pageCrop(bb){
+    if(bb&&bb.r-bb.l>0.55&&bb.l>0.03){
+      var P=0.01,l=Math.max(0,bb.l-P),r=Math.min(1,bb.r+P);
+      crop=crop?{l:Math.min(crop.l,l),t:0,r:Math.max(crop.r,r),b:1}:{l:l,t:0,r:r,b:1};
+      try{localStorage.setItem(CKEY,JSON.stringify(crop))}catch(e){}
+    }
+    var h=crop||{l:0,r:1};
+    var t=bb?Math.max(0,bb.t-0.008):0,b2=bb?Math.min(1,bb.b+0.008):1;
+    return{l:h.l,t:t,r:h.r,b:b2};
   }
   function render(resumeNote){
     var my=++token;
@@ -1909,8 +1914,7 @@ html body #sLogin#sLogin#sLogin #hcBg::after{background:var(--v7bg) right top/ca
       var vp0=page.getViewport({scale:1});
       return bbox(page,vp0).then(function(bb){
         if(my!==token)return;
-        mergeCrop(bb);
-        var c=crop||{l:0,t:0,r:1,b:1};
+        var c=pageCrop(bb);
         var cw=(c.r-c.l)*vp0.width,ch=(c.b-c.t)*vp0.height;
         var aw=view.clientWidth,ah=view.clientHeight;
         var fit=Math.min(aw/cw,ah/ch);
@@ -22995,6 +22999,18 @@ html body #sLogin#sLogin#sLogin#sLogin#sLogin#sLogin#sLogin#sLogin#sLogin#sLogin
 html body #sLogin #hcHome #ulkeBtn::after{content:"";position:absolute;right:calc(var(--ux)*26);top:calc(50% + 1px);width:calc(var(--ux)*16);height:calc(var(--ux)*16);border:solid #fff0cc;border-width:0 2px 2px 0;transform:translateY(-50%) rotate(-45deg)}
 #ulkeSoon{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);z-index:99999;max-width:86vw;box-sizing:border-box;padding:12px 20px;border-radius:16px;border:1.5px solid rgba(255,214,140,.7);background:rgba(20,10,40,.94);color:#ffe9b0;font:800 15px/1.3 "Nunito",system-ui,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #ulkeSoon.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<style id="hcm-equal">
+/* Diğer Modlar: tüm butonlar eşit boy, kaydırma yok */
+html body #hcModes#hcModes#hcModes .hcm-list{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;overflow:hidden!important;gap:clamp(6px,1.1vh,10px)!important;padding:4px 4px 10px!important}
+html body #hcModes#hcModes#hcModes .hcm-grid{display:contents!important}
+html body #hcModes#hcModes#hcModes .hcm-item.hcm-item.hcm-item{flex:1 1 0!important;min-height:0!important;max-height:none!important;height:auto!important;padding:3px 40px 3px 12px!important;gap:clamp(8px,1.4vh,12px)!important;border-radius:clamp(14px,2.2vh,20px)!important;box-shadow:0 4px 0 #0c0541,0 8px 12px rgba(3,0,35,.55),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(0,0,0,.28),inset 0 0 18px rgba(var(--rgb),.14)!important}
+html body #hcModes#hcModes#hcModes .hcm-item.hcm-item.hcm-item:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #0c0541,0 2px 5px rgba(3,0,35,.5),inset 0 2px 0 rgba(255,255,255,.25)!important}
+html body #hcModes#hcModes#hcModes .hcm-item.hcm-item.hcm-item .hcm-art,html body #hcModes#hcModes#hcModes .hcm-item.hcm-item.hcm-gizli .hcm-art{width:clamp(30px,5.6vh,50px)!important;height:clamp(30px,5.6vh,50px)!important;flex:none!important;border-radius:clamp(9px,1.8vh,14px)!important}
+html body #hcModes#hcModes#hcModes .hcm-item.hcm-item.hcm-item b,html body #hcModes#hcModes#hcModes .hcm-item.hcm-gizli b{font-size:clamp(13px,2.1vh,17px)!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #hcModes#hcModes#hcModes .hcm-item.hcm-item.hcm-item small,html body #hcModes#hcModes#hcModes .hcm-item.hcm-gizli small{font-size:clamp(10px,1.5vh,12px)!important;margin-top:1px!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #hcModes#hcModes#hcModes .hcm-item.hcm-item.hcm-gizli{flex:1 1 0!important;max-height:none!important}
+html body #hcModes#hcModes#hcModes .hcm-item .hcm-lk{top:50%!important;transform:translateY(-50%)!important;right:30px!important}
 </style>
 <script id="ulke-card-js">
 (function(){

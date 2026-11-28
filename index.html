@@ -361,6 +361,25 @@ body.play .note{min-height:0;flex:0 1 auto;font-size:clamp(12px,1.9dvh,15px)}
 .jt .aud{height:auto;align-items:flex-end;gap:3cqw}
 .jt .aud div{width:11cqw;font-size:11px;font-size:3.4cqw;color:#fff6dc;font-weight:800}
 .jt .tx2{bottom:-20px}
+/* Dil Belası PDF okuyucu */
+.dock .c5{color:#ff8fb1}
+#dbOv{position:fixed;inset:0;z-index:2147481000;display:none;flex-direction:column;background:#0b0820;color:#fff;font-family:inherit}
+#dbOv.on{display:flex}
+#dbOv .db-top,#dbOv .db-bot{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;background:#1d1465;box-shadow:0 0 0 1px #4a3bb5}
+#dbOv .db-top{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#dbOv .db-bot{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));justify-content:center}
+#dbOv .db-ttl{flex:1;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dbOv button{min-width:42px;height:42px;border:0;border-radius:12px;background:#7a50f2;color:#fff;font-size:20px;font-weight:800;font-family:inherit;cursor:pointer}
+#dbOv button:active{transform:scale(.94)}
+#dbOv button:disabled{opacity:.35}
+#dbOv .db-x{background:#d6455d}
+#dbOv .db-view{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#15103a;display:flex;position:relative}
+#dbOv .db-pg{margin:auto;position:relative}
+#dbOv canvas{display:block;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.6)}
+#dbOv .db-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-weight:700;padding:12px 16px;background:rgba(0,0,0,.6);border-radius:14px;max-width:80%;pointer-events:none}
+#dbOv .db-msg:empty{display:none}
+#dbOv input{width:64px;height:42px;border-radius:12px;border:2px solid #a58bff;background:#0b0820;color:#fff;text-align:center;font-size:17px;font-weight:800;font-family:inherit}
+#dbOv .db-of{font-weight:800;font-size:15px;opacity:.85}
 /* dock 4 buton + pusula */
 .dock .c3{color:#f5c84a}.dock .c4{color:#3dffa0}
 .dock{justify-content:space-around;padding-left:4px;padding-right:4px}
@@ -1648,8 +1667,125 @@ html body #sLogin#sLogin#sLogin #hcBg::after{background:var(--v7bg) right top/ca
 <nav class="dock" id="dock">
   <button class="c3" id="bPus" aria-label="Pusula"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg></span>Pusula</button>
   <button class="c4" id="bQur" aria-label="Kur’an-ı Kerim oku"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.4 5.3 8 4.8 4.5 5v12.5c3.5-.2 5.9.3 7.5 1.5 1.6-1.2 4-1.7 7.5-1.5V5c-3.5-.2-5.9.3-7.5 1.5z"/><path d="M12 6.5V19"/></svg></span>Kur’an</button>
+  <button class="c5" id="bDb" aria-label="Dil Belası oku"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h11a1.5 1.5 0 011.5 1.5v14.5H7.5A1.5 1.5 0 006 21V3.5z"/><path d="M6 18.5A1.5 1.5 0 017.5 17h11"/><path d="M10 7.5h5"/></svg></span>Dil Belası</button>
   <button class="c2" id="bSet" aria-label="Ayarlar"><span class="di"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 00-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z"/></svg></span>Ayarlar</button>
 </nav>
+<div id="dbOv" role="dialog" aria-label="Dil Belası">
+  <div class="db-top"><div class="db-ttl">Dil Belası</div><button type="button" id="dbZo" aria-label="Uzaklaştır">−</button><button type="button" id="dbZi" aria-label="Yakınlaştır">+</button><button type="button" class="db-x" id="dbX" aria-label="Kapat">✕</button></div>
+  <div class="db-view" id="dbView"><div class="db-pg" id="dbPg"></div><div class="db-msg" id="dbMsg"></div></div>
+  <div class="db-bot"><button type="button" id="dbPrev" aria-label="Önceki sayfa">‹</button><input id="dbInp" type="number" inputmode="numeric" min="1" value="1" aria-label="Sayfa numarası"><span class="db-of" id="dbOf">/ 769</span><button type="button" id="dbNext" aria-label="Sonraki sayfa">›</button></div>
+</div>
+<script id="dilbelasi-reader">
+(function(){
+  var PARTS=[{f:'dilbelasi-1-200.pdf',n:200},{f:'dilbelasi-201-400.pdf',n:200},{f:'dilbelasi-401-769.pdf',n:369}];
+  var TOTAL=0;PARTS.forEach(function(p){TOTAL+=p.n});
+  var KEY='dilbelasi_page',LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  var $=function(i){return document.getElementById(i)};
+  var ov=$('dbOv'),view=$('dbView'),box=$('dbPg'),msg=$('dbMsg'),inp=$('dbInp'),bPrev=$('dbPrev'),bNext=$('dbNext');
+  var cur=1,zoom=1,token=0,task=null,docs=[],libP=null,msgT=0,rsT=0;
+  function say(t,ms){clearTimeout(msgT);msg.textContent=t||'';if(t&&ms)msgT=setTimeout(function(){msg.textContent=''},ms)}
+  function getSaved(){try{var v=parseInt(localStorage.getItem(KEY),10);return v>=1&&v<=TOTAL?v:1}catch(e){return 1}}
+  function save(){try{localStorage.setItem(KEY,String(cur))}catch(e){}}
+  function loadLib(){
+    if(libP)return libP;
+    libP=new Promise(function(res,rej){
+      var s=document.createElement('script');s.src=LIB+'pdf.min.js';
+      s.onload=function(){
+        var done=function(u){window.pdfjsLib.GlobalWorkerOptions.workerSrc=u;res(window.pdfjsLib)};
+        fetch(LIB+'pdf.worker.min.js').then(function(r){return r.text()}).then(function(t){done(URL.createObjectURL(new Blob([t],{type:'text/javascript'})))}).catch(function(){done(LIB+'pdf.worker.min.js')});
+      };
+      s.onerror=function(){libP=null;rej(new Error('lib'))};
+      document.head.appendChild(s);
+    });
+    return libP;
+  }
+  function getDoc(i){
+    if(!docs[i]){
+      docs[i]=loadLib().then(function(L){return L.getDocument({url:PARTS[i].f,rangeChunkSize:131072,disableAutoFetch:true}).promise}).catch(function(e){docs[i]=null;throw e});
+    }
+    return docs[i];
+  }
+  function locate(p){var a=0;for(var i=0;i<PARTS.length;i++){if(p<=a+PARTS[i].n)return{i:i,l:p-a};a+=PARTS[i].n}return{i:PARTS.length-1,l:PARTS[PARTS.length-1].n}}
+  function ui(){inp.value=cur;$('dbOf').textContent='/ '+TOTAL;bPrev.disabled=cur<=1;bNext.disabled=cur>=TOTAL}
+  function render(resumeNote){
+    var my=++token;
+    if(task){try{task.cancel()}catch(e){}task=null}
+    ui();save();say('Yükleniyor…');
+    var loc=locate(cur);
+    getDoc(loc.i).then(function(doc){return doc.getPage(loc.l)}).then(function(page){
+      if(my!==token)return;
+      var vp1=page.getViewport({scale:1});
+      var fit=(view.clientWidth-16)/vp1.width;
+      var css=vp1.width*fit*zoom;
+      var dpr=Math.min(window.devicePixelRatio||1,2.5);
+      dpr=Math.min(dpr,4096/css);
+      var vp=page.getViewport({scale:fit*zoom*dpr});
+      var cv=document.createElement('canvas');
+      cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
+      cv.style.width=Math.floor(vp.width/dpr)+'px';cv.style.height=Math.floor(vp.height/dpr)+'px';
+      task=page.render({canvasContext:cv.getContext('2d'),viewport:vp});
+      return task.promise.then(function(){
+        if(my!==token)return;
+        box.innerHTML='';box.appendChild(cv);
+        if(!render.keep){view.scrollTop=0;view.scrollLeft=0}render.keep=false;
+        say(resumeNote?'Kaldığın yerden devam: sayfa '+cur:'',resumeNote?1800:0);
+        var nx=cur+1;if(nx<=TOTAL){var l2=locate(nx);getDoc(l2.i).then(function(d){return d.getPage(l2.l)}).catch(function(){})}
+      });
+    }).catch(function(e){
+      if(my!==token)return;
+      if(e&&e.name==='RenderingCancelledException')return;
+      say('Sayfa yüklenemedi. İnternetini kontrol edip tekrar dene.');
+    });
+  }
+  function go(p,keep){p=Math.max(1,Math.min(TOTAL,Math.round(p)||1));if(p===cur&&box.firstChild){ui();return}cur=p;render.keep=!!keep;render()}
+  function open(){cur=getSaved();zoom=1;ov.classList.add('on');ui();render(cur>1)}
+  function close(){ov.classList.remove('on');token++;if(task){try{task.cancel()}catch(e){}task=null}say('')}
+  $('bDb').onclick=open;
+  window.openDilBelasi=open;
+  var prevBack=window.__androidBack;
+  window.__androidBack=function(){if(ov.classList.contains('on')){close();return true}return typeof prevBack==='function'?prevBack.apply(this,arguments):false};
+  $('dbX').onclick=close;
+  bPrev.onclick=function(){go(cur-1)};
+  bNext.onclick=function(){go(cur+1)};
+  $('dbZi').onclick=function(){if(zoom<3){zoom=Math.min(3,zoom+0.5);render.keep=true;render()}};
+  $('dbZo').onclick=function(){if(zoom>1){zoom=Math.max(1,zoom-0.5);render.keep=true;render()}};
+  inp.addEventListener('focus',function(){try{inp.select()}catch(e){}});
+  inp.addEventListener('change',function(){go(parseInt(inp.value,10))});
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();inp.blur()}});
+  var tx=0,ty=0,tt=0;
+  view.addEventListener('touchstart',function(e){if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now()}else tt=0},{passive:true});
+  view.addEventListener('touchend',function(e){
+    if(!tt||zoom!==1||!e.changedTouches.length)return;
+    var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+    if(Date.now()-tt<700&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){go(dx<0?cur+1:cur-1)}
+    tt=0;
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!ov.classList.contains('on')||e.target===inp)return;
+    if(e.key==='Escape')close();else if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  });
+  window.addEventListener('resize',function(){if(!ov.classList.contains('on'))return;clearTimeout(rsT);rsT=setTimeout(function(){render.keep=true;render()},250)});
+})();
+</script>
+<script id="dilbelasi-tile">
+(function(){
+  var ART='<path d="M7 14h20a6 6 0 016 6v32a5 5 0 00-5-5H7z" fill="#ff8fb1"/><path d="M57 14H37a6 6 0 00-6 6v32a5 5 0 015-5h21z" fill="#ffd36a"/><path d="M13 24h14M13 31h14M41 24h10M41 31h10" stroke="#2a1a86" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+  function add(){
+    var g=document.querySelector('#hcModes .hcm-grid');if(!g)return false;
+    if(g.querySelector('.hcm-dilbelasi'))return true;
+    var b=document.createElement('button');b.type='button';b.className='hcm-item hcm-tile hcm-dilbelasi';
+    b.style.setProperty('--rgb','255,143,177');b.setAttribute('aria-label','Dil Belası');
+    b.innerHTML='<span class="hcm-art"><svg viewBox="0 0 64 64" aria-hidden="true">'+ART+'</svg></span><span class="hcm-tx"><b>Dil Belası</b><small>Kitabı oku, kaldığın yerden devam et</small></span>';
+    b._sub=function(){return 'Kitabı oku, kaldığın yerden devam et'};
+    b.addEventListener('click',function(e){e.stopPropagation();if(window.openDilBelasi)window.openDilBelasi()});
+    g.appendChild(b);return true;
+  }
+  add();
+  var mo=new MutationObserver(function(){add()});
+  mo.observe(document.body,{childList:true});
+  setInterval(add,1500);
+})();
+</script>
 <div class="lbm" id="profm"><div class="pm" role="dialog" aria-label="Profil">
   <button type="button" class="pm-x" id="profX" aria-label="Kapat"></button>
   <div class="pm-head">

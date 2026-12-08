@@ -26647,7 +26647,7 @@ si(addBtn,1500);
     var stage=el('dzg-stage',null,ov),img=el('dzg-heart',H[0],stage);
     var ban=el('dzg-banner',null,ov);el('',G.banner,ban);el('dzg-text',null,ban).textContent='Günlük '+name+' zikrinizi tamamladınız';
     var sub=el('dzg-sub',null,ov);
-    var flash=el('dzg-flash',null,ov);
+
     function mid(){var r=stage.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width];}
     for(var k=1;k<H.length;k++)(function(k){later(function(){
       var m=mid();img.src=H[k];shake(img,2+k,320);fly(ov,m[0],m[1],2+(k>>1),m[2]*.8,34);sparks(ov,m[0],m[1],8,m[2]*.7);
@@ -26655,7 +26655,7 @@ si(addBtn,1500);
     later(function(){
       var m=mid();done=true;ov.classList.add('lit');
       boom(ov,m[0],m[1],window.innerWidth*1.5,1100);fly(ov,m[0],m[1],18,window.innerWidth*.7,70);sparks(ov,m[0],m[1],40,window.innerWidth*.75);
-      shake(ov,12,550);if(!calm&&flash.animate)flash.animate([{opacity:.95},{opacity:0}],{duration:600});
+      shake(stage,12,550);
       if(navigator.vibrate)try{navigator.vibrate([60,40,140]);}catch(e){}
       sub.textContent=document.getElementById('dzvNext').hidden?'Allah kabul etsin':'Sıradaki zikre geçiliyor';
     },900+H.length*450);

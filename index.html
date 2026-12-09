@@ -1417,8 +1417,7 @@ html body #sLogin#sLogin#sLogin #hcBg::after{background:var(--v7bg) right top/ca
  }
  /* ===== Oda sahibi (host) turu yürütür; kazanan ve puan kuralları Realtime Database kurallarında doğrulanır ===== */
  function setSt(o){return NET.D.set(NET.D.ref(NET.db,RP+'state'),o).catch(function(e){console.warn('state',e);NET.err='state: '+(e&&(e.code||e.message)||e)})}
- (function(){var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99999;background:rgba(0,0,0,.75);color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;max-width:92vw';document.body.appendChild(d);
-  setInterval(function(){if(!chosen){d.textContent='';return}var st=NET.st||{};d.textContent='faz:'+(st.phase||'-')+' soru:'+(st.qn||0)+' host:'+(NET.hostId?(NET.isHost?'BEN':'baska'):'YOK')+' kalan:'+(st.end?Math.round((st.end-sNow())/1000):'-')+'s'+(NET.err?' HATA '+NET.err:'')},1000)})();
+
  function watchdog(){
   var st=NET.st||{};if(!chosen||!NET.db||!st.end)return;
   if(sNow()<=st.end+7000)return;
@@ -1563,6 +1562,7 @@ html body #sLogin#sLogin#sLogin #hcBg::after{background:var(--v7bg) right top/ca
    var a=Number(q.a);if(!Number.isInteger(a)||a<0||a>3)return;
    var qq=q.q.trim(),o=q.o.slice(0,4).map(function(v){return String(v==null?'':v).trim()});
    if(!qq||o.some(function(v){return !v}))return;
+   if(/_{3,}/.test(qq))return; /* boşluk doldurma sorularının şıkları rastgele kelime olduğu için mantıksız: oyundan çıkarıldı */
    var nn=o.filter(function(v){return /^\d+$/.test(v)}).length;if(nn>0&&nn<o.length)return; /* sayı + kelime karışık şıkları ele */
    bank.push({q:qq,o:o,a:a,idx:idx,max:Math.max.apply(null,o.map(function(v){return v.length}))});
   });

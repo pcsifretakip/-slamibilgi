@@ -1416,14 +1416,16 @@ html body #sLogin#sLogin#sLogin #hcBg::after{background:var(--v7bg) right top/ca
   clearTimeout(NET.ht);clearInterval(NET.ci);NET.isHost=false;
  }
  /* ===== Oda sahibi (host) turu yürütür; kazanan ve puan kuralları Realtime Database kurallarında doğrulanır ===== */
- function setSt(o){return NET.D.set(NET.D.ref(NET.db,RP+'state'),o).catch(function(e){console.warn('state',e)})}
+ function setSt(o){return NET.D.set(NET.D.ref(NET.db,RP+'state'),o).catch(function(e){console.warn('state',e);NET.err='state: '+(e&&(e.code||e.message)||e)})}
+ (function(){var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99999;background:rgba(0,0,0,.75);color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;max-width:92vw';document.body.appendChild(d);
+  setInterval(function(){if(!chosen){d.textContent='';return}var st=NET.st||{};d.textContent='faz:'+(st.phase||'-')+' soru:'+(st.qn||0)+' host:'+(NET.hostId?(NET.isHost?'BEN':'baska'):'YOK')+' kalan:'+(st.end?Math.round((st.end-sNow())/1000):'-')+'s'+(NET.err?' HATA '+NET.err:'')},1000)})();
  function watchdog(){
   var st=NET.st||{};if(!chosen||!NET.db||!st.end)return;
   if(sNow()<=st.end+7000)return;
   if(NET.isHost){hostNext();return}
   if(NET.wd&&sNow()-NET.wd<9000)return;NET.wd=sNow();
   var D=NET.D,r=D.ref(NET.db,RP+'host'),old=NET.hostId;
-  D.runTransaction(r,function(c){return (c===null||c===old)?NET.uid:undefined}).then(function(x){if(x.committed)D.onDisconnect(r).remove()}).catch(function(e){console.warn('wd',e)});
+  D.runTransaction(r,function(c){return (c===null||c===old)?NET.uid:undefined}).then(function(x){if(x.committed)D.onDisconnect(r).remove()}).catch(function(e){console.warn('wd',e);NET.err='host: '+(e&&(e.code||e.message)||e)});
  }
  setInterval(watchdog,4000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)watchdog()});

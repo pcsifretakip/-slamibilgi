@@ -1538,19 +1538,21 @@ html body #sLogin#sLogin#sLogin #hcBg::after{background:var(--v7bg) right top/ca
  if(ansBtn){ansBtn.addEventListener('pointerdown',function(e){e.preventDefault();claim()});ansBtn.addEventListener('click',claim)}
  var seating=false,chosen=null,board=document.getElementById('obq'),bq=document.getElementById('obqQ'),bc=document.getElementById('obqC'),recent=[];
  var BOARD=[304,338,792,472]; /* hocanın sağındaki boş tahta alanı (arka plan resmi 1024x1536 koordinatı) */
+ function geom(){var r=page.getBoundingClientRect(),W=r.width,H=r.height,pw=Math.min(W*.94,560),ph=Math.max(150,Math.min(H*.26,250)),nh=Math.min(48,Math.max(36,H*.06));return{W:W,H:H,pw:pw,ph:ph,nh:nh,left:(W-pw)/2,top:H*.35}}
+ function placeBtn(g){if(!ansBtn)return;var d=Math.round(Math.max(62,Math.min(84,g.W*.2)));ansBtn.style.setProperty('--ocd',d+'px');ansBtn.style.left=(g.W/2)+'px';ansBtn.style.top=(g.top+g.ph+10+d/2)+'px';ansBtn.style.fontSize='17px'}
  function layoutBoard(){
-  var r=page.getBoundingClientRect(),s=Math.max(r.width/1024,r.height/1536),w=1024*s,h=1536*s,ox=(r.width-w)/2,oy=(r.height-h)/2;
-  board.style.left=(BOARD[0]*s+ox)+'px';board.style.top=(BOARD[1]*s+oy)+'px';
-  board.style.width=((BOARD[2]-BOARD[0])*s)+'px';board.style.height=((BOARD[3]-BOARD[1])*s)+'px';
+  var g=geom();
+  board.style.left=g.left+'px';board.style.top=g.top+'px';board.style.width=g.pw+'px';board.style.height=g.ph+'px';
+  placeBtn(g);
  }
  var NOTE=[236,262,792,326]; /* tahtanın hemen üstü (1024x1536 resim koordinatı) */
  var note=document.getElementById('ocNote');
  function layoutNote(){
   if(!note)return;
-  var r=page.getBoundingClientRect(),s=Math.max(r.width/1024,r.height/1536),w=1024*s,h=1536*s,ox=(r.width-w)/2,oy=(r.height-h)/2;
-  note.style.left=(NOTE[0]*s+ox)+'px';note.style.top=(NOTE[1]*s+oy)+'px';
-  note.style.width=((NOTE[2]-NOTE[0])*s)+'px';note.style.height=((NOTE[3]-NOTE[1])*s)+'px';
-  var sp=note.firstElementChild,f=Math.min(14,note.clientHeight*.4);
+  var g=geom();
+  note.style.left=g.left+'px';note.style.top=(g.top-g.nh-8)+'px';
+  note.style.width=g.pw+'px';note.style.height=g.nh+'px';placeBtn(g);
+  var sp=note.firstElementChild,f=Math.min(15,note.clientHeight*.4);
   for(var n=0;n<60;n++){note.style.fontSize=f+'px';if(sp.offsetHeight<=note.clientHeight-2&&sp.scrollWidth<=note.clientWidth)break;if(f<=6)break;f-=.5}
  }
  function syncNote(){if(!note)return;if(chosen&&page.classList.contains('open')){note.classList.add('show');layoutNote()}else note.classList.remove('show')}
@@ -1580,9 +1582,9 @@ html body #sLogin#sLogin#sLogin #hcBg::after{background:var(--v7bg) right top/ca
  function qOver(){return bq.scrollHeight>bq.clientHeight+1||bq.scrollWidth>bq.clientWidth+1}
  function cOver(){var bs=bc.children;for(var i=0;i<bs.length;i++){var b=bs[i],sp=b.lastChild;if(b.scrollHeight>b.clientHeight+1||sp.scrollHeight>sp.clientHeight+1||b.scrollWidth>b.clientWidth+1)return true}return false}
  function fit(){
-  var H=board.clientHeight,f=Math.min(26,H*.27),n;
+  var H=board.clientHeight,f=Math.min(30,H*.2),n;
   for(n=0;n<80;n++){bq.style.fontSize=f+'px';if(!qOver()||f<=5)break;f-=.5}
-  var c=Math.min(18,H*.19);
+  var c=Math.min(22,H*.13);
   for(n=0;n<80;n++){bc.style.fontSize=c+'px';if(!cOver()||c<=5)break;c-=.5}
  }
  function showQuestion(){
@@ -26352,6 +26354,19 @@ html body #sLogin#sLogin #hcHome#hcHome #v7s .p svg{width:calc(var(--u)*18);heig
 #onlineClassPage #ocAnswer:active{transform:scale(.94)}
 @keyframes ocHeart{0%,100%{transform:scale(1)}12%{transform:scale(1.045)}24%{transform:scale(1)}36%{transform:scale(1.03)}54%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#onlineClassPage #ocAnswer{animation:none}}
+</style>
+<style id="oc-board-center">
+/* Soru paneli: ekrana daha yakın, şeffaf zemin, büyük dokunma alanı. Konum JS (geom) ile verilir. */
+html body #onlineClassPage #obq{z-index:9;padding:2.5% 3%;gap:5%;background:rgba(12,8,34,.22);border:1px solid rgba(255,222,157,.4);border-radius:14px}
+html body #onlineClassPage #obq,html body #onlineClassPage #obq *{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.6)!important}
+html body #onlineClassPage #obqQ{flex:0 0 36%;color:#fff6d6}
+html body #onlineClassPage #obqC{gap:8% 4%}
+html body #onlineClassPage #obqC .ob{color:#fff;background:rgba(20,14,50,.5);border:1.5px solid rgba(255,222,157,.8);border-radius:10px;padding:0 5%}
+html body #onlineClassPage #obqC .ob b{color:#ffd978}
+html body #onlineClassPage #obq.answering #obqC .ob{border-color:#ffd978;background:rgba(40,28,90,.62)}
+html body #onlineClassPage #obqC .ob.ok{background:rgba(30,150,70,.78);border:2px solid #7dffa5}
+html body #onlineClassPage #obqC .ob.no{background:rgba(200,45,45,.78);border:2px solid #ff9a9a}
+html body #onlineClassPage #ocNote{z-index:10}
 </style>
 <style id="ilim-redesign-v2">
 /* İlim Puanı Topla — yeniden tasarım: benzersiz ikonlar, cam kartlar, ince alt bar. Yalnızca görünüm. */

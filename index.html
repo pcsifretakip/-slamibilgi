@@ -2839,7 +2839,7 @@ function bankDirhems(win){
   }catch(e){}
   return add;
 }
-const dirhemAudio=new Audio('a4c4ab9eba.mp3');dirhemAudio.preload='auto';
+const dirhemAudio=new Audio('dirhem.mp3');dirhemAudio.preload='auto';
 const correctAudio=new Audio('c8f8282a42.mp3');correctAudio.preload='auto';
 const wrongAudio=new Audio('6757e40ecb.mp3');wrongAudio.preload='auto';
 function playWrongSound(){if(!SND)return;try{wrongAudio.currentTime=0;const p=wrongAudio.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -2944,14 +2944,15 @@ window.IB_SES={
 (function(){
  var streak=0,lastGid=null,lastT=0,busy=false,cbs=[],aud=null,AUDIO_FILE='Allahazzevecelle.mp3';
  var st=document.createElement('style');
- st.textContent='#ibStreak{position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden}'
-  +'#ibStreak .bg{position:absolute;inset:0;background:rgba(3,8,30,.8);opacity:0}'
-  +'#ibStreak .fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(255,224,138,.75),rgba(255,224,138,0) 62%);opacity:0}'
-  +'#ibStreak .sb{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.2);opacity:0;text-align:center;padding:18px 34px;border-radius:26px;background:linear-gradient(145deg,#0b2260,#050f33);border:3px solid #e8c66c;box-shadow:0 0 40px rgba(232,198,108,.65),0 12px 40px rgba(0,0,0,.6);color:#ffe9a8;max-width:88vw;font-family:inherit}'
-  +'#ibStreak .sb b{display:block;font-size:32px;line-height:1.15;font-weight:900;letter-spacing:.5px;text-shadow:0 0 14px rgba(255,200,80,.8)}'
-  +'#ibStreak .sb span{display:block;margin-top:5px;font-size:17px;font-weight:800;color:#fff3c4}'
-  +'#ibStreak .rg{position:absolute;left:50%;top:46%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:4px solid #e8c66c;opacity:0}'
-  +'#ibStreak .pt{position:absolute;left:50%;top:46%;line-height:1;will-change:transform,opacity}';
+ st.textContent='#ibStreak{position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:inherit}'
+  +'#ibStreak .ibs-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(20,40,120,.82),rgba(3,8,30,.94));opacity:0}'
+  +'#ibStreak .ibs-rg{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:4px solid #e8c66c;opacity:0;box-sizing:border-box}'
+  +'#ibStreak .ibs-pt{position:absolute;left:50%;top:50%;line-height:1;will-change:transform,opacity}'
+  +'#ibStreak .ibs-card{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(84vw,330px);box-sizing:border-box;padding:28px 20px 26px;border-radius:30px;text-align:center;background:linear-gradient(165deg,#1f47b3 0%,#0b2260 55%,#06123a 100%);border:3px solid #f2cf7a;box-shadow:0 0 0 6px rgba(232,198,108,.18),0 0 46px rgba(232,198,108,.55),0 18px 44px rgba(0,0,0,.65),inset 0 2px 0 rgba(255,255,255,.25);opacity:0}'
+  +'#ibStreak .ibs-badge{display:flex;align-items:center;justify-content:center;flex:none;width:92px;height:92px;border-radius:50%;box-sizing:border-box;background:radial-gradient(circle at 35% 28%,#fffbe0,#ffd75e 45%,#c98a12 100%);border:4px solid #fff3c4;box-shadow:0 0 28px rgba(255,210,100,.85),inset 0 -6px 10px rgba(150,90,0,.35);color:#5a3a00;font-size:50px;line-height:1;font-weight:900;text-shadow:0 2px 0 rgba(255,255,255,.55)}'
+  +'#ibStreak .ibs-t{margin:0;font-size:27px;line-height:1.18;font-weight:900;letter-spacing:.4px;color:#ffe9a8;text-shadow:0 2px 0 #7a5200,0 0 16px rgba(255,200,80,.7)}'
+  +'#ibStreak .ibs-s{margin:0;font-size:18px;line-height:1.3;font-weight:800;color:#fff3c4}'
+  +'#ibStreak .ibs-st{margin:0;font-size:22px;letter-spacing:6px;color:#ffd75e;text-shadow:0 0 10px rgba(255,200,80,.8)}';
  document.head.appendChild(st);
  function R(a,b){return a+Math.random()*(b-a)}
  function sndOn(){try{return typeof SND==='undefined'||!!SND}catch(e){return true}}
@@ -2973,49 +2974,47 @@ window.IB_SES={
   if(cb)cbs.push(cb);
   if(busy)return;busy=true;window.ibStreakBusy=true;
   var root=document.createElement('div');root.id='ibStreak';
-  var bg=document.createElement('div');bg.className='bg';root.appendChild(bg);
-  var fl=document.createElement('div');fl.className='fl';root.appendChild(fl);
-  var sb=document.createElement('div');sb.className='sb';
-  sb.innerHTML='<b>5 ÜST ÜSTE DOĞRU!</b><span>Harika gidiyorsun ✨</span>';root.appendChild(sb);
-  document.body.appendChild(root);
+  var bg=document.createElement('div');bg.className='ibs-bg';root.appendChild(bg);
+  var cols=['#ffe08a','#ffd166','#fff3c4','#7fd6ff','#ff9ec4','#9dffc8','#ffffff'],sh=['★','✦','●','■','✺'];
+  var W=window.innerWidth,H=window.innerHeight;
   var end=4300,an=function(el,kf,o){try{return el.animate(kf,o)}catch(e){return null}};
+  /* konfeti / yağmur / halkalar kartın ARKASINDA kalır, yazının üstüne hiçbir şey binmez */
+  for(var r=0;r<3;r++){var rg=document.createElement('div');rg.className='ibs-rg';root.appendChild(rg);
+   an(rg,[{transform:'scale(.4)',opacity:.8},{transform:'scale(7)',opacity:0}],{duration:1500,delay:r*320,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'})}
+  for(var i=0;i<44;i++){
+   var pt=document.createElement('div');pt.className='ibs-pt';
+   pt.textContent=sh[i%sh.length];pt.style.color=cols[i%cols.length];pt.style.fontSize=R(14,28)+'px';
+   pt.style.textShadow='0 0 8px rgba(255,220,120,.8)';root.appendChild(pt);
+   var ang=R(0,6.2832),d=R(.3,.62)*Math.min(W,H)*1.15,dx=Math.cos(ang)*d,dy=Math.sin(ang)*d;
+   an(pt,[{transform:'translate(-50%,-50%) scale(.2) rotate(0)',opacity:1},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(1.1) rotate('+R(-200,200)+'deg)',opacity:1,offset:.55},
+    {transform:'translate('+dx*1.1+'px,'+(dy+R(60,160))+'px) scale(.7) rotate('+R(-360,360)+'deg)',opacity:0}],
+    {duration:R(1500,2400),delay:R(0,220),easing:'cubic-bezier(.15,.7,.3,1)',fill:'both'})}
+  for(var k=0;k<20;k++){
+   var rn=document.createElement('div');rn.className='ibs-pt';rn.textContent=k%3?'✦':'★';
+   rn.style.left=R(2,98)+'%';rn.style.top='-30px';rn.style.color=cols[k%cols.length];rn.style.fontSize=R(14,24)+'px';
+   rn.style.textShadow='0 0 8px rgba(255,220,120,.8)';root.appendChild(rn);
+   an(rn,[{transform:'translateY(0) rotate(0)',opacity:0},{opacity:1,offset:.12},
+    {transform:'translateY('+(H+60)+'px) rotate('+R(-300,300)+'deg)',opacity:.9}],
+    {duration:R(1800,3000),delay:R(300,1500),easing:'ease-in',fill:'both'})}
+  /* ortadaki kart: rozet + başlık + alt yazı, alt alta, hiçbiri üst üste binmez */
+  var card=document.createElement('div');card.className='ibs-card';
+  card.innerHTML='<div class="ibs-badge">5</div><div class="ibs-t">5 ÜST ÜSTE DOĞRU!</div><div class="ibs-s">Maşaallah, çok iyi gidiyorsun!</div><div class="ibs-st">★ ★ ★</div>';
+  root.appendChild(card);
+  document.body.appendChild(root);
+  var badge=card.firstChild;
   try{if(typeof vib==='function')vib([80,40,80,40,180])}catch(e){}
   /* ses */
   if(sndOn()){var a=getAud();if(a){try{a.currentTime=0}catch(e){}
    var p;try{p=a.play()}catch(e){}if(p&&p.catch)p.catch(function(){});
    a.onended=function(){setTimeout(close,500)}}}
-  an(bg,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.85},{opacity:0}],{duration:end,easing:'ease-out',fill:'forwards'});
-  /* 1) altın parlama */
-  an(fl,[{opacity:0},{opacity:1,offset:.15},{opacity:0}],{duration:1100,easing:'ease-out',fill:'forwards'});
-  /* 2) yazı kutusu */
-  an(sb,[{transform:'translate(-50%,-50%) scale(.2) rotate(-8deg)',opacity:0},
-   {transform:'translate(-50%,-50%) scale(1.18) rotate(2deg)',opacity:1,offset:.3},
-   {transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1,offset:.45},
-   {transform:'translate(-50%,-50%) scale(1.04)',opacity:1,offset:.85},
-   {transform:'translate(-50%,-60%) scale(.9)',opacity:0}],{duration:end-200,easing:'ease-out',fill:'forwards'});
-  /* 3) genişleyen halkalar */
-  for(var r=0;r<3;r++){var rg=document.createElement('div');rg.className='rg';root.appendChild(rg);
-   an(rg,[{transform:'scale(.3)',opacity:.9},{transform:'scale(9)',opacity:0}],{duration:1500,delay:r*320,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'})}
-  /* 4) konfeti / yıldız patlaması */
-  var cols=['#ffe08a','#ffd166','#fff3c4','#7fd6ff','#ff9ec4','#9dffc8','#ffffff'],sh=['★','✦','●','■','✺'];
-  var W=window.innerWidth,H=window.innerHeight;
-  for(var i=0;i<56;i++){
-   var pt=document.createElement('div');pt.className='pt';
-   pt.textContent=sh[i%sh.length];pt.style.color=cols[i%cols.length];pt.style.fontSize=R(14,30)+'px';
-   pt.style.textShadow='0 0 8px rgba(255,220,120,.8)';root.appendChild(pt);
-   var ang=R(0,6.2832),d=R(.25,.62)*Math.min(W,H)*1.15,dx=Math.cos(ang)*d,dy=Math.sin(ang)*d;
-   an(pt,[{transform:'translate(-50%,-50%) scale(.2) rotate(0)',opacity:1},
-    {transform:'translate('+dx+'px,'+dy+'px) scale(1.1) rotate('+R(-200,200)+'deg)',opacity:1,offset:.55},
-    {transform:'translate('+dx*1.12+'px,'+(dy+R(60,180))+'px) scale(.7) rotate('+R(-360,360)+'deg)',opacity:0}],
-    {duration:R(1500,2400),delay:R(0,220),easing:'cubic-bezier(.15,.7,.3,1)',fill:'both'})}
-  /* 5) yukarıdan yıldız yağmuru */
-  for(var k=0;k<22;k++){
-   var rn=document.createElement('div');rn.className='pt';rn.textContent=k%3?'✦':'★';
-   rn.style.left=R(2,98)+'%';rn.style.top='-30px';rn.style.color=cols[k%cols.length];rn.style.fontSize=R(14,26)+'px';
-   rn.style.textShadow='0 0 8px rgba(255,220,120,.8)';root.appendChild(rn);
-   an(rn,[{transform:'translateY(0) rotate(0)',opacity:0},{opacity:1,offset:.12},
-    {transform:'translateY('+(H+60)+'px) rotate('+R(-300,300)+'deg)',opacity:.9}],
-    {duration:R(1800,3000),delay:R(300,1500),easing:'ease-in',fill:'both'})}
+  an(bg,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.88},{opacity:0}],{duration:end,easing:'ease-out',fill:'forwards'});
+  an(card,[{transform:'scale(.3) rotate(-6deg)',opacity:0},
+   {transform:'scale(1.1) rotate(1deg)',opacity:1,offset:.14},
+   {transform:'scale(1)',opacity:1,offset:.22},
+   {transform:'scale(1.02)',opacity:1,offset:.86},
+   {transform:'scale(.9) translateY(-14px)',opacity:0}],{duration:end-200,easing:'ease-out',fill:'forwards'});
+  if(badge)an(badge,[{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:700,delay:400,iterations:5,easing:'ease-in-out'});
   var closed=false;
   function close(){if(closed)return;closed=true;try{root.remove()}catch(e){}busy=false;window.ibStreakBusy=false;setTimeout(function(){var q=cbs.splice(0);q.forEach(function(f){try{f()}catch(e){}})},60);
    if(aud){try{aud.onended=null}catch(e){}}}
@@ -16991,7 +16990,7 @@ function jokerIco(k){return ico(k,'hcr-em')}
     return{rc:rc,old:old};
   }
   var coinAud=null;
-  function coinSnd(){try{if(localStorage.getItem('islamibilgi_snd')==='0')return;if(!coinAud){coinAud=new Audio('a4c4ab9eba.mp3');coinAud.preload='auto'}coinAud.currentTime=0;var pr=coinAud.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+  function coinSnd(){try{if(localStorage.getItem('islamibilgi_snd')==='0')return;if(!coinAud){coinAud=new Audio('dirhem.mp3');coinAud.preload='auto'}coinAud.currentTime=0;var pr=coinAud.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
   function fxPlay(fx,r){
     var reduce=false;try{reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)}catch(e){}
     var items=[],total=r.d||0,nC=total?Math.min(8,Math.max(3,Math.ceil(total/20))):0,left=total,i,part;

@@ -2870,7 +2870,7 @@ window.IB_SES={
   +'pointer-events:none;opacity:0;transform:translate(-50%,-14px) scale(.9);transition:opacity .22s,transform .3s cubic-bezier(.2,1.4,.4,1);'
   +'box-shadow:0 10px 30px rgba(0,0,0,.55);text-shadow:0 1px 2px rgba(0,0,0,.4)}'
   +'#ibSfxToast.on{opacity:1;transform:translate(-50%,0) scale(1)}'
-  +'#ibSfxToast.ok{top:50%;transform:translate(-50%,-50%) scale(.9);background:url("'+BRUSH+'") center/100% 100% no-repeat;border:0;border-radius:0;color:#3b2200;font-size:23px;padding:36px 66px;box-shadow:none;text-shadow:0 1px 0 rgba(255,255,255,.55);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}'
+  +'#ibSfxToast.ok{top:50%;transform:translate(-50%,-50%) scale(.9);background:url("'+BRUSH+'") center/100% 100% no-repeat;border:0;border-radius:0;color:#0b2260;font-size:23px;transition:opacity .8s ease,transform 1s cubic-bezier(.22,.9,.3,1);padding:36px 66px;box-shadow:none;text-shadow:0 1px 0 rgba(255,244,190,.7);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}'
   +'#ibSfxToast.ok.on{transform:translate(-50%,-50%) scale(1)}'
   +'#ibSfxToast.no{background:linear-gradient(145deg,#a83a3a,#5e1717);border:1.5px solid #ffb4a8}';
  document.head.appendChild(st);
@@ -2891,7 +2891,7 @@ window.IB_SES={
   if(!el){el=document.createElement('div');el.id='ibSfxToast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
   el.textContent=t;el.className=ok?'ok':'no';
   void el.offsetWidth;el.className+=' on';
-  clearTimeout(tT);tT=setTimeout(function(){el.className=el.className.replace(' on','')},ok?1500:1800)}
+  clearTimeout(tT);tT=setTimeout(function(){el.className=el.className.replace(' on','')},ok?1300:1800)}
  window.ibHideSfxToast=function(){var el=document.getElementById('ibSfxToast');if(el){clearTimeout(tT);el.className=el.className.replace(' on','')}};
  window.playAnswerSfx=function(ok,onDone){
   ok=!!ok;
@@ -3051,7 +3051,7 @@ window.IB_SES={
   var fired=false,fin=false;
   function finish(){if(fin)return;fin=true;window.ibStreakBusy=false;if(tok===sfxSeq)window.ibSfxPlaying=false;if(onDone)onDone()}
   function go(){if(fired)return;fired=true;try{window.ibHideSfxToast()}catch(e){}
-   setTimeout(function(){try{window.ibCelebrate(finish)}catch(e){finish()}},450)}
+   setTimeout(function(){try{window.ibCelebrate(finish)}catch(e){finish()}},950)}
   setTimeout(finish,14000);
   return orig(ok,go)};
 })();

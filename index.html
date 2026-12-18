@@ -2869,7 +2869,8 @@ window.IB_SES={
   +'pointer-events:none;opacity:0;transform:translate(-50%,-14px) scale(.9);transition:opacity .22s,transform .3s cubic-bezier(.2,1.4,.4,1);'
   +'box-shadow:0 10px 30px rgba(0,0,0,.55);text-shadow:0 1px 2px rgba(0,0,0,.4)}'
   +'#ibSfxToast.on{opacity:1;transform:translate(-50%,0) scale(1)}'
-  +'#ibSfxToast.ok{background:linear-gradient(145deg,#14805a,#0a4a3a);border:1.5px solid #e8c66c;color:#fff3c4}'
+  +'#ibSfxToast.ok{top:50%;transform:translate(-50%,-50%) scale(.9);background:linear-gradient(145deg,#0b2260,#050f33);border:2px solid #e8c66c;color:#ffe9a8;font-size:21px;padding:13px 30px;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 18px rgba(232,198,108,.45)}'
+  +'#ibSfxToast.ok.on{transform:translate(-50%,-50%) scale(1)}'
   +'#ibSfxToast.no{background:linear-gradient(145deg,#a83a3a,#5e1717);border:1.5px solid #ffb4a8}';
  document.head.appendChild(st);
  function list(ok){var c=window.IB_SES||{};return c[ok?'dogru':'yanlis']||[]}
@@ -2936,6 +2937,99 @@ window.IB_SES={
  setTimeout(function(){try{list(true).concat(list(false)).forEach(function(e){aud(e.f)})}catch(x){}},3000);
 })();
 /* ===== /Doğru/Yanlış sesleri ===== */
+/* ===== 5 ÜST ÜSTE DOĞRU: Allahazzevecelle.mp3 + animasyonlar =====
+   mp3 dosyasını GitHub'da index.html ile AYNI klasöre koy: Allahazzevecelle.mp3 */
+(function(){
+ var streak=0,lastGid=null,lastT=0,busy=false,aud=null,AUDIO_FILE='Allahazzevecelle.mp3';
+ var st=document.createElement('style');
+ st.textContent='#ibStreak{position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden}'
+  +'#ibStreak .fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(255,224,138,.75),rgba(255,224,138,0) 62%);opacity:0}'
+  +'#ibStreak .sb{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.2);opacity:0;text-align:center;padding:18px 34px;border-radius:26px;background:linear-gradient(145deg,#0b2260,#050f33);border:3px solid #e8c66c;box-shadow:0 0 40px rgba(232,198,108,.65),0 12px 40px rgba(0,0,0,.6);color:#ffe9a8;max-width:88vw;font-family:inherit}'
+  +'#ibStreak .sb b{display:block;font-size:32px;line-height:1.15;font-weight:900;letter-spacing:.5px;text-shadow:0 0 14px rgba(255,200,80,.8)}'
+  +'#ibStreak .sb span{display:block;margin-top:5px;font-size:17px;font-weight:800;color:#fff3c4}'
+  +'#ibStreak .rg{position:absolute;left:50%;top:46%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:4px solid #e8c66c;opacity:0}'
+  +'#ibStreak .pt{position:absolute;left:50%;top:46%;line-height:1;will-change:transform,opacity}';
+ document.head.appendChild(st);
+ function R(a,b){return a+Math.random()*(b-a)}
+ function sndOn(){try{return typeof SND==='undefined'||!!SND}catch(e){return true}}
+ function getAud(){
+  if(aud)return aud;
+  try{aud=new Audio(AUDIO_FILE);aud.preload='auto'}catch(e){aud=null}
+  return aud}
+ setTimeout(getAud,3500);
+ window.ibStreakNote=function(ok){
+  var now=Date.now(),g=null;
+  try{g=gid}catch(e){}
+  if(g!==lastGid||now-lastT>90000){lastGid=g;streak=0}
+  lastT=now;
+  if(!ok){streak=0;return false}
+  streak++;
+  if(streak>=5){streak=0;return true}
+  return false};
+ window.ibCelebrate=function(){
+  if(busy)return;busy=true;
+  var root=document.createElement('div');root.id='ibStreak';
+  var fl=document.createElement('div');fl.className='fl';root.appendChild(fl);
+  var sb=document.createElement('div');sb.className='sb';
+  sb.innerHTML='<b>5 ÜST ÜSTE DOĞRU!</b><span>Harika gidiyorsun ✨</span>';root.appendChild(sb);
+  document.body.appendChild(root);
+  var end=4300,an=function(el,kf,o){try{return el.animate(kf,o)}catch(e){return null}};
+  try{if(typeof vib==='function')vib([80,40,80,40,180])}catch(e){}
+  /* ses */
+  if(sndOn()){var a=getAud();if(a){try{a.currentTime=0}catch(e){}
+   var p;try{p=a.play()}catch(e){}if(p&&p.catch)p.catch(function(){});
+   a.onended=function(){setTimeout(close,500)}}}
+  /* 1) altın parlama */
+  an(fl,[{opacity:0},{opacity:1,offset:.15},{opacity:0}],{duration:1100,easing:'ease-out',fill:'forwards'});
+  /* 2) yazı kutusu */
+  an(sb,[{transform:'translate(-50%,-50%) scale(.2) rotate(-8deg)',opacity:0},
+   {transform:'translate(-50%,-50%) scale(1.18) rotate(2deg)',opacity:1,offset:.3},
+   {transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1,offset:.45},
+   {transform:'translate(-50%,-50%) scale(1.04)',opacity:1,offset:.85},
+   {transform:'translate(-50%,-60%) scale(.9)',opacity:0}],{duration:end-200,easing:'ease-out',fill:'forwards'});
+  /* 3) genişleyen halkalar */
+  for(var r=0;r<3;r++){var rg=document.createElement('div');rg.className='rg';root.appendChild(rg);
+   an(rg,[{transform:'scale(.3)',opacity:.9},{transform:'scale(9)',opacity:0}],{duration:1500,delay:r*320,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'})}
+  /* 4) konfeti / yıldız patlaması */
+  var cols=['#ffe08a','#ffd166','#fff3c4','#7fd6ff','#ff9ec4','#9dffc8','#ffffff'],sh=['★','✦','●','■','✺'];
+  var W=window.innerWidth,H=window.innerHeight;
+  for(var i=0;i<56;i++){
+   var pt=document.createElement('div');pt.className='pt';
+   pt.textContent=sh[i%sh.length];pt.style.color=cols[i%cols.length];pt.style.fontSize=R(14,30)+'px';
+   pt.style.textShadow='0 0 8px rgba(255,220,120,.8)';root.appendChild(pt);
+   var ang=R(0,6.2832),d=R(.25,.62)*Math.min(W,H)*1.15,dx=Math.cos(ang)*d,dy=Math.sin(ang)*d;
+   an(pt,[{transform:'translate(-50%,-50%) scale(.2) rotate(0)',opacity:1},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(1.1) rotate('+R(-200,200)+'deg)',opacity:1,offset:.55},
+    {transform:'translate('+dx*1.12+'px,'+(dy+R(60,180))+'px) scale(.7) rotate('+R(-360,360)+'deg)',opacity:0}],
+    {duration:R(1500,2400),delay:R(0,220),easing:'cubic-bezier(.15,.7,.3,1)',fill:'both'})}
+  /* 5) yukarıdan yıldız yağmuru */
+  for(var k=0;k<22;k++){
+   var rn=document.createElement('div');rn.className='pt';rn.textContent=k%3?'✦':'★';
+   rn.style.left=R(2,98)+'%';rn.style.top='-30px';rn.style.color=cols[k%cols.length];rn.style.fontSize=R(14,26)+'px';
+   rn.style.textShadow='0 0 8px rgba(255,220,120,.8)';root.appendChild(rn);
+   an(rn,[{transform:'translateY(0) rotate(0)',opacity:0},{opacity:1,offset:.12},
+    {transform:'translateY('+(H+60)+'px) rotate('+R(-300,300)+'deg)',opacity:.9}],
+    {duration:R(1800,3000),delay:R(300,1500),easing:'ease-in',fill:'both'})}
+  var closed=false;
+  function close(){if(closed)return;closed=true;try{root.remove()}catch(e){}busy=false;
+   if(aud){try{aud.onended=null}catch(e){}}}
+  setTimeout(function(){
+   /* ses hâlâ çalıyorsa bitmesini bekle (en fazla 9 sn) */
+   if(aud&&!aud.paused&&!aud.ended){setTimeout(close,4700)}else close()},end)};
+})();
+/* ===== /5 ÜST ÜSTE DOĞRU ===== */
+
+(function(){
+ var orig=window.playAnswerSfx;if(typeof orig!=='function')return;
+ window.playAnswerSfx=function(ok,onDone){
+  var hit=false;try{hit=window.ibStreakNote(!!ok)}catch(e){}
+  if(!hit)return orig(ok,onDone);
+  var fired=false,t=0;
+  function go(){if(fired)return;fired=true;clearTimeout(t);setTimeout(function(){try{window.ibCelebrate()}catch(e){}},150)}
+  t=setTimeout(go,2000);
+  return orig(ok,function(){go();if(onDone)onDone()})};
+})();
+
 function flyDirhems(src,done){
   pendingDirhems+=10;const gameRun=gid;let landed=0,soundDone=!SND,fired=false;
   const chk=()=>{if(fired||landed<5||!soundDone)return;fired=true;if(done)setTimeout(done,250)};
@@ -2975,14 +3069,14 @@ function lockIn(){
     if(sel===k.a){
       bs[sel].classList.remove('sel','hold');bs[sel].classList.add('ok');
       runEarn[i]=mainEarned().includes(k.id)?0:10;
-      vib([60,50,60,50,120]);playCorrectSound(()=>{if(G!==gid)return;const nx=()=>{if(G!==gid)return;if(i===Q.length-1)finish(true);else showLadder(false)};if(runEarn[i]>0)flyDirhems(bs[sel],nx);else{$('note').textContent='Bu soruyu daha önce çözdün, dirhem yok.';setTimeout(nx,900)}});
+      vib([60,50,60,50,120]);playCorrectSound(()=>{try{if(window.ibStreakNote(true))window.ibCelebrate()}catch(e){}if(G!==gid)return;const nx=()=>{if(G!==gid)return;if(i===Q.length-1)finish(true);else showLadder(false)};if(runEarn[i]>0)flyDirhems(bs[sel],nx);else{$('note').textContent='Bu soruyu daha önce çözdün, dirhem yok.';setTimeout(nx,900)}});
     }else{
       if(dbl&&!dblUsed){dblUsed=true;bs[sel].classList.remove('sel','hold');bs[sel].classList.add('bad');vib([120]);playWrongSound();
         bs.forEach((b,n)=>{if(n!==sel&&!b.classList.contains('off'))b.disabled=false});
         sel=null;lock=false;$('note').textContent='Çift Cevap: bir hakkın daha var, tekrar seç!';
         clearInterval(tmr);tmr=setInterval(tick,1000);return}
       bs[sel].classList.remove('sel','hold');bs[sel].classList.add('bad');
-      vib([250]);playWrongSound();
+      vib([250]);playWrongSound();try{window.ibStreakNote(false)}catch(e){}
       setTimeout(()=>{if(G===gid)showAnswer("Yanlış cevap")},2000);
     }
   },1000);

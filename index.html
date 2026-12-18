@@ -2863,13 +2863,14 @@ window.IB_SES={
 };
 (function(){
  var bad={},cache={},last={},cur=null,tT=0;
+ var BRUSH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 130" preserveAspectRatio="none"><defs><filter id="r" x="-6%" y="-25%" width="112%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.3" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.002 0.9" numOctaves="2" seed="3" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.9" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3fa0"/><stop offset=".5" stop-color="#0b2260"/><stop offset="1" stop-color="#050f33"/></linearGradient></defs><g filter="url(#r)"><path d="M16 44 C70 28 150 38 230 32 S375 28 406 40 L400 92 C330 106 240 96 160 102 S52 106 20 92 Z" fill="url(#g)"/><path d="M30 60 C120 52 300 56 392 58 L390 82 C300 90 120 88 34 84 Z" fill="#0a1d52" opacity=".55"/></g></svg>');
  var st=document.createElement('style');
  st.textContent='#ibSfxToast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top,0px));z-index:2147483646;max-width:88vw;'
   +'padding:11px 24px;border-radius:999px;font-family:inherit;font-weight:800;font-size:19px;line-height:1.25;letter-spacing:.2px;text-align:center;color:#fff;'
   +'pointer-events:none;opacity:0;transform:translate(-50%,-14px) scale(.9);transition:opacity .22s,transform .3s cubic-bezier(.2,1.4,.4,1);'
   +'box-shadow:0 10px 30px rgba(0,0,0,.55);text-shadow:0 1px 2px rgba(0,0,0,.4)}'
   +'#ibSfxToast.on{opacity:1;transform:translate(-50%,0) scale(1)}'
-  +'#ibSfxToast.ok{top:50%;transform:translate(-50%,-50%) scale(.9);background:linear-gradient(145deg,#0b2260,#050f33);border:2px solid #e8c66c;color:#ffe9a8;font-size:21px;padding:13px 30px;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 18px rgba(232,198,108,.45)}'
+  +'#ibSfxToast.ok{top:50%;transform:translate(-50%,-50%) scale(.9);background:url("'+BRUSH+'") center/100% 100% no-repeat;border:0;border-radius:0;color:#ffe9a8;font-size:22px;padding:36px 66px;box-shadow:none;text-shadow:0 2px 3px rgba(0,0,0,.65),0 0 10px rgba(255,200,80,.35);filter:drop-shadow(0 6px 12px rgba(0,0,0,.5)) drop-shadow(0 0 8px rgba(232,198,108,.3))}'
   +'#ibSfxToast.ok.on{transform:translate(-50%,-50%) scale(1)}'
   +'#ibSfxToast.no{background:linear-gradient(145deg,#a83a3a,#5e1717);border:1.5px solid #ffb4a8}';
  document.head.appendChild(st);
@@ -2891,6 +2892,7 @@ window.IB_SES={
   el.textContent=t;el.className=ok?'ok':'no';
   void el.offsetWidth;el.className+=' on';
   clearTimeout(tT);tT=setTimeout(function(){el.className=el.className.replace(' on','')},ok?1500:1800)}
+ window.ibHideSfxToast=function(){var el=document.getElementById('ibSfxToast');if(el){clearTimeout(tT);el.className=el.className.replace(' on','')}};
  window.playAnswerSfx=function(ok,onDone){
   ok=!!ok;
   if(cur){var pv=cur;cur=null;pv(true)}
@@ -2940,9 +2942,10 @@ window.IB_SES={
 /* ===== 5 ÜST ÜSTE DOĞRU: Allahazzevecelle.mp3 + animasyonlar =====
    mp3 dosyasını GitHub'da index.html ile AYNI klasöre koy: Allahazzevecelle.mp3 */
 (function(){
- var streak=0,lastGid=null,lastT=0,busy=false,aud=null,AUDIO_FILE='Allahazzevecelle.mp3';
+ var streak=0,lastGid=null,lastT=0,busy=false,cbs=[],aud=null,AUDIO_FILE='Allahazzevecelle.mp3';
  var st=document.createElement('style');
  st.textContent='#ibStreak{position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden}'
+  +'#ibStreak .bg{position:absolute;inset:0;background:rgba(3,8,30,.8);opacity:0}'
   +'#ibStreak .fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(255,224,138,.75),rgba(255,224,138,0) 62%);opacity:0}'
   +'#ibStreak .sb{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.2);opacity:0;text-align:center;padding:18px 34px;border-radius:26px;background:linear-gradient(145deg,#0b2260,#050f33);border:3px solid #e8c66c;box-shadow:0 0 40px rgba(232,198,108,.65),0 12px 40px rgba(0,0,0,.6);color:#ffe9a8;max-width:88vw;font-family:inherit}'
   +'#ibStreak .sb b{display:block;font-size:32px;line-height:1.15;font-weight:900;letter-spacing:.5px;text-shadow:0 0 14px rgba(255,200,80,.8)}'
@@ -2966,9 +2969,11 @@ window.IB_SES={
   streak++;
   if(streak>=5){streak=0;return true}
   return false};
- window.ibCelebrate=function(){
-  if(busy)return;busy=true;
+ window.ibCelebrate=function(cb){
+  if(cb)cbs.push(cb);
+  if(busy)return;busy=true;window.ibStreakBusy=true;
   var root=document.createElement('div');root.id='ibStreak';
+  var bg=document.createElement('div');bg.className='bg';root.appendChild(bg);
   var fl=document.createElement('div');fl.className='fl';root.appendChild(fl);
   var sb=document.createElement('div');sb.className='sb';
   sb.innerHTML='<b>5 ÜST ÜSTE DOĞRU!</b><span>Harika gidiyorsun ✨</span>';root.appendChild(sb);
@@ -2979,6 +2984,7 @@ window.IB_SES={
   if(sndOn()){var a=getAud();if(a){try{a.currentTime=0}catch(e){}
    var p;try{p=a.play()}catch(e){}if(p&&p.catch)p.catch(function(){});
    a.onended=function(){setTimeout(close,500)}}}
+  an(bg,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.85},{opacity:0}],{duration:end,easing:'ease-out',fill:'forwards'});
   /* 1) altın parlama */
   an(fl,[{opacity:0},{opacity:1,offset:.15},{opacity:0}],{duration:1100,easing:'ease-out',fill:'forwards'});
   /* 2) yazı kutusu */
@@ -3011,8 +3017,9 @@ window.IB_SES={
     {transform:'translateY('+(H+60)+'px) rotate('+R(-300,300)+'deg)',opacity:.9}],
     {duration:R(1800,3000),delay:R(300,1500),easing:'ease-in',fill:'both'})}
   var closed=false;
-  function close(){if(closed)return;closed=true;try{root.remove()}catch(e){}busy=false;
+  function close(){if(closed)return;closed=true;try{root.remove()}catch(e){}busy=false;window.ibStreakBusy=false;setTimeout(function(){var q=cbs.splice(0);q.forEach(function(f){try{f()}catch(e){}})},60);
    if(aud){try{aud.onended=null}catch(e){}}}
+  setTimeout(close,10000);
   setTimeout(function(){
    /* ses hâlâ çalıyorsa bitmesini bekle (en fazla 9 sn) */
    if(aud&&!aud.paused&&!aud.ended){setTimeout(close,4700)}else close()},end)};
@@ -3020,14 +3027,18 @@ window.IB_SES={
 /* ===== /5 ÜST ÜSTE DOĞRU ===== */
 
 (function(){
- var orig=window.playAnswerSfx;if(typeof orig!=='function')return;
+ var sfxSeq=0;var orig=window.playAnswerSfx;if(typeof orig!=='function')return;
  window.playAnswerSfx=function(ok,onDone){
   var hit=false;try{hit=window.ibStreakNote(!!ok)}catch(e){}
-  if(!hit)return orig(ok,onDone);
-  var fired=false,t=0;
-  function go(){if(fired)return;fired=true;clearTimeout(t);setTimeout(function(){try{window.ibCelebrate()}catch(e){}},150)}
-  t=setTimeout(go,2000);
-  return orig(ok,function(){go();if(onDone)onDone()})};
+  var tok=++sfxSeq;window.ibSfxPlaying=!!ok;
+  if(!hit)return orig(ok,function(){if(tok===sfxSeq)window.ibSfxPlaying=false;if(onDone)onDone()});
+  window.ibStreakBusy=true;
+  var fired=false,fin=false;
+  function finish(){if(fin)return;fin=true;window.ibStreakBusy=false;if(tok===sfxSeq)window.ibSfxPlaying=false;if(onDone)onDone()}
+  function go(){if(fired)return;fired=true;try{window.ibHideSfxToast()}catch(e){}
+   setTimeout(function(){try{window.ibCelebrate(finish)}catch(e){finish()}},450)}
+  setTimeout(finish,14000);
+  return orig(ok,go)};
 })();
 
 function flyDirhems(src,done){
@@ -3069,7 +3080,7 @@ function lockIn(){
     if(sel===k.a){
       bs[sel].classList.remove('sel','hold');bs[sel].classList.add('ok');
       runEarn[i]=mainEarned().includes(k.id)?0:10;
-      vib([60,50,60,50,120]);playCorrectSound(()=>{try{if(window.ibStreakNote(true))window.ibCelebrate()}catch(e){}if(G!==gid)return;const nx=()=>{if(G!==gid)return;if(i===Q.length-1)finish(true);else showLadder(false)};if(runEarn[i]>0)flyDirhems(bs[sel],nx);else{$('note').textContent='Bu soruyu daha önce çözdün, dirhem yok.';setTimeout(nx,900)}});
+      vib([60,50,60,50,120]);playCorrectSound(()=>{let hit=false;try{hit=window.ibStreakNote(true)}catch(e){}const after=()=>{if(G!==gid)return;const nx=()=>{if(G!==gid)return;if(i===Q.length-1)finish(true);else showLadder(false)};if(runEarn[i]>0)flyDirhems(bs[sel],nx);else{$('note').textContent='Bu soruyu daha önce çözdün, dirhem yok.';setTimeout(nx,900)}};if(hit){try{window.ibCelebrate(after)}catch(e){after()}}else after()});
     }else{
       if(dbl&&!dblUsed){dblUsed=true;bs[sel].classList.remove('sel','hold');bs[sel].classList.add('bad');vib([120]);playWrongSound();
         bs.forEach((b,n)=>{if(n!==sel&&!b.classList.contains('off'))b.disabled=false});
@@ -6421,7 +6432,7 @@ function tlbShow(done){
   if(av&&tg&&av.animate){const a=av.getBoundingClientRect(),b=tg.getBoundingClientRect();if(a.width&&b.width){av.animate([{transform:'none'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+(b.width/a.width)+')'}],{duration:650,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'})}}
   setTimeout(()=>{o.style.opacity='0';o.classList.remove('on');setTimeout(()=>{o.remove();tlbShowing=false;if(done)done()},380)},950)};
 }
-function advance(delay){setTimeout(()=>{at++;loadQuestion()},delay)}
+function advance(delay){const go=()=>{if(window.ibStreakBusy||window.ibSfxPlaying){setTimeout(go,400);return}at++;loadQuestion()};setTimeout(go,delay)}
 function gameOver(){
  stop();
  try{const keep=new Set(seenQuestionIds);questions.slice(at+1).forEach(x=>keep.delete(qid(x)));resPut(cat,{roundNo:roundNo,qids:null,seen:[...keep]})}catch(e){}
@@ -13136,7 +13147,7 @@ box-shadow:0 7px 0 #6b5720,0 14px 22px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255
     if(ok){/* 1) doğru sesi  2) altın sesi + altınlar sağ üstteki dirheme uçar  3) sıradaki soru */
       var go=function(){if(went||my!==sess)return;went=true;clearTimeout(fbTimer);dpDirhem();
         flyDirhems(from,my,function(){if(my!==sess)return;paintSc();goNext(my)})};
-      fbTimer=setTimeout(go,2200);/* güvenlik: ses bitmezse oyun takılmasın */
+      var guard=function(){if((window.ibStreakBusy||window.ibSfxPlaying)&&my===sess){fbTimer=setTimeout(guard,400)}else go()};fbTimer=setTimeout(guard,2200);/* güvenlik: ses bitmezse oyun takılmasın */
       try{playAnswerSfx(true,function(){setTimeout(go,60)})}catch(e){go()}}
     else{try{playAnswerSfx(false)}catch(e){}paintSc();var fxOn=typeof window.lifeLostFX==='function';if(fxOn){try{window.lifeLostFX(lives,{label:oi<0?'Süre doldu':'Yanlış cevap',sub:'Birazdan doğru cevabı göreceksin.'})}catch(e){fxOn=false}}fbTimer=setTimeout(function(){if(my!==sess)return;showAnswerReveal(q,oi)},fxOn?3300:FB_DELAY)}}
   function bump(){var c=$('dpSc');if(c&&c.animate)c.animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:220})}

@@ -6739,10 +6739,17 @@ const dirhemSrc=(document.getElementById('dirhemIc')||{}).src||'';
  content.querySelectorAll('[data-joker]').forEach(b=>{const k=b.dataset.joker;b.onclick=()=>joker(k)});
  $('irNote').onclick=e=>{const adb=e.target.closest('[data-round-ad]');if(adb){watchJokerAd(adb.getAttribute('data-round-ad'));return}const buy=e.target.closest('[data-round-buy]');if(buy)openJokerAcquire(buy.getAttribute('data-round-buy'))};
  renderRoundJokers();updateStatus();updateRoundClock();runTimer();
+ irAddVoiceBtn(q.q);irSpeakQuestion(q.q,1000);
 }
 const countdownSound=new Audio('d0dd6b6912.mp3');
 countdownSound.preload='auto';window.__countdownSound=countdownSound;
-function stop(){if(timer){clearInterval(timer);timer=null}try{countdownSound.pause();countdownSound.currentTime=0}catch(e){}}
+/* ===== İlim Halkası: soruyu sesli oku (1 sn gecikmeli, otomatik) ===== */
+const irVoice={on:(function(){try{return localStorage.getItem('irVoice')!=='0'}catch(e){return true}})(),tm:null};
+function irSpeakCancel(){clearTimeout(irVoice.tm);irVoice.tm=null;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function irSpeakQuestion(txt,delay){irSpeakCancel();if(!irVoice.on||!window.speechSynthesis||!txt)return;irVoice.tm=setTimeout(function(){irVoice.tm=null;if(locked||!content.querySelector('.ir-question'))return;try{const u=new SpeechSynthesisUtterance(String(txt));u.lang='tr-TR';u.rate=1;u.pitch=1;const vs=speechSynthesis.getVoices();const tv=vs.find(v=>/^tr/i.test(v.lang));if(tv)u.voice=tv;speechSynthesis.speak(u)}catch(e){}},delay==null?1000:delay)}
+function irAddVoiceBtn(txt){const qe=content.querySelector('.ir-question');if(!qe||qe.querySelector('.ir-voice-btn'))return;qe.style.position='relative';const b=document.createElement('button');b.type='button';b.className='ir-voice-btn';b.setAttribute('aria-label','Sesli okumayı aç/kapat');b.style.cssText='position:absolute;top:5px;right:5px;width:28px;height:28px;padding:0;border:1px solid #efd073;border-radius:50%;background:#00000055;color:#fff;font-size:14px;line-height:26px;text-align:center;cursor:pointer;text-shadow:none;z-index:3';const paint=()=>{b.textContent=irVoice.on?'🔊':'🔇';b.style.opacity=irVoice.on?'1':'.65'};paint();b.onclick=function(e){e.stopPropagation();irVoice.on=!irVoice.on;try{localStorage.setItem('irVoice',irVoice.on?'1':'0')}catch(_){}paint();if(irVoice.on)irSpeakQuestion(txt,0);else irSpeakCancel()};qe.appendChild(b)}
+document.addEventListener('visibilitychange',function(){if(document.hidden)irSpeakCancel()});
+function stop(){irSpeakCancel();if(timer){clearInterval(timer);timer=null}try{countdownSound.pause();countdownSound.currentTime=0}catch(e){}}
 const INVKEY='islamQuizJokersV1';
 const jokerPrices={feraset:40,seyirci:50,molla:100,ciftcevap:70};
 const jokerNames={feraset:'Feraset',seyirci:'Cemaatin Cevabı',molla:'Mollaya Sor',ciftcevap:'Çift Cevap'};

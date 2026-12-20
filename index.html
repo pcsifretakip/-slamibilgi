@@ -12645,6 +12645,45 @@ window.__PAS_BONUS_HTML="<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta char
   document.addEventListener('touchstart',function(){},{passive:true,capture:true});
 })();
 </script>
+
+<style id="nh-zikir-pct-css">
+/* Ana sayfa "Günlük Zikirler" butonu: sağ üst köşede günlük ilerleme yüzdesi */
+#nhHome .nh-it .nh-pct{position:absolute;top:5px;right:6px;z-index:3;min-width:30px;padding:2px 6px;box-sizing:border-box;border-radius:99px;
+  background:#1a0b3a;border:1.5px solid #f3d58a;color:#ffe6ad;font:900 11px/1.15 "Nunito",system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;
+  box-shadow:0 2px 6px rgba(0,0,0,.45);pointer-events:none;font-style:normal;text-shadow:none}
+#nhHome .nh-it .nh-pct.all{min-width:0;width:22px;height:22px;padding:0;border-radius:50%;font-size:13px;line-height:19px;background:#1f9b57;border-color:#c9ffd8;color:#fff}
+</style>
+<script id="nh-zikir-pct-js">
+(function(){
+  function tile(){return document.querySelector('#nhHome .nh-it[aria-label="Günlük Zikirler"]');}
+  function sync(){
+    var t=tile();if(!t)return;
+    var src=document.querySelector('.hc-daily-zikir-card.dzb .dzb-badge');
+    var txt=src?(src.textContent||'').trim():'';
+    if(!txt)return;
+    var b=t.querySelector('.nh-pct');
+    if(!b){b=document.createElement('i');b.className='nh-pct';b.setAttribute('aria-hidden','true');t.appendChild(b);}
+    if(b.textContent!==txt)b.textContent=txt;
+    var all=txt==='✓';
+    if(b.classList.contains('all')!==all)b.classList.toggle('all',all);
+    var lab=all?'Günlük Zikirler, tamamlandı':'Günlük Zikirler, yüzde '+txt.replace('%','');
+    if(t.getAttribute('data-pl')!==lab){t.setAttribute('data-pl',lab);}
+  }
+  var mo=null;
+  function watch(){
+    var src=document.querySelector('.hc-daily-zikir-card.dzb .dzb-badge');
+    if(src&&window.MutationObserver&&!src.__nhPct){
+      src.__nhPct=1;
+      new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true});
+    }
+  }
+  function tick(){watch();sync();}
+  tick();
+  setInterval(tick,800);
+  window.addEventListener('focus',tick);
+  document.addEventListener('visibilitychange',tick);
+})();
+</script>
 </body>
 </html><style>
 /* Eski sürümden aktarılan Molla ve Cemaat joker tasarımı */

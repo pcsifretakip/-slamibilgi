@@ -6931,7 +6931,7 @@ function ensureResStyle(){if(document.getElementById('irR3Style'))return;const s
 `;document.head.appendChild(s)}
 function rankInfo(p){const next=ranks.find(r=>p<r[1]),prev=[...ranks].reverse().find(r=>p>=r[1]);const low=prev?prev[1]:0,high=next?next[1]:low;return{next:next?next[0]:null,pct:next?Math.max(0,Math.min(100,((p-low)/Math.max(1,high-low))*100)):100}}
 /* doğru cevapta: "+N" anında çıkar, ilerleme çubuğuna uçar, çubuk dolar ve puan sayılır */
-function awardPointsFly(amount,before,srcBtn){
+function awardPointsFly(amount,before,srcBtn){const after=before+amount,A=rankInfo(before),Z=rankInfo(after),rankUp=A.next!==Z.next,endPct=rankUp?100:Z.pct;
 const prof0=$('irProfilePoints'),profile=$('irProfile');
 let sx=window.innerWidth/2,sy=window.innerHeight*.6;
 if(srcBtn){const r=srcBtn.getBoundingClientRect();sx=r.left+r.width/2;sy=r.top+r.height/2}
@@ -12961,7 +12961,7 @@ st.textContent=`
 .ibr-b{display:flex;align-items:center;gap:5px;margin:3px 4px 6px auto;padding:5px 13px 5px 10px;font-size:12px;font-weight:800;border-radius:20px;border:1px solid #1f7a3d;background:linear-gradient(180deg,#3ecb6a,#1f9c4d);color:#eafff0;box-shadow:0 3px 0 #0f6b2c,0 4px 8px #0006}
 .ibr-b:active{transform:translateY(2px);box-shadow:0 1px 0 #0f6b2c}
 .ibr-b svg{width:14px;height:14px;flex:none}
-#ibr{position:fixed;inset:0;z-index:2147483000;background:#040b2ecc;display:flex;align-items:center;justify-content:center;padding:22px}
+#ibr{position:fixed;inset:0;z-index:2147483647;background:#040b2ecc;display:flex;align-items:center;justify-content:center;padding:22px}
 #ibr>div{width:100%;max-width:320px;background:linear-gradient(180deg,#152a7a,#0a1a4a);border:2px solid #e9b949;border-radius:22px;padding:18px 16px 16px;display:grid;gap:10px;color:#fff;text-align:center;box-shadow:0 8px 0 #06123f,0 16px 28px #0008}
 .ibr-ic{width:46px;height:46px;margin:0 auto 2px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe98a,#e9b949 70%,#b4852a);box-shadow:0 4px 0 #8a6416,inset 0 2px 0 #fff6}
 .ibr-ic svg{width:24px;height:24px}
@@ -12997,9 +12997,9 @@ function open(mod,qEl,optSel){
  if(document.getElementById('ibr'))return;
  var q=qEl.textContent.trim(),o=[].map.call(document.querySelectorAll(optSel),function(b){return b.textContent.trim().slice(0,200)}),id=hash(q);
  var t=window[mod==='gunluk'?'__dpT':'__irT'],paused=false;
- var answered=[].some.call(document.querySelectorAll(optSel),function(b){return b.disabled});
+ var answered=!!qEl.closest('#irAnswerReveal')||[].some.call(document.querySelectorAll(optSel),function(b){return b.disabled});
  if(t&&!answered){t.p();paused=true}
- var m=document.createElement('div');m.id='ibr';var c=document.createElement('div');m.appendChild(c);
+ var m=document.createElement('div');m.id='ibr';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');var c=document.createElement('div');m.appendChild(c);
  function close(){m.remove();if(paused&&qEl.isConnected&&qEl.offsetParent)t.r()}
  function btn(n,f,ic,cls){var b=document.createElement('button');b.type='button';b.className=cls||'ibr-row';if(ic)b.innerHTML=ic+'<span>'+n+'</span>';else b.textContent=n;b.onclick=f;c.appendChild(b);return b}
  function icon(svg){var w=document.createElement('div');w.className='ibr-ic';w.innerHTML=svg;c.appendChild(w)}
@@ -13024,7 +13024,7 @@ function add(qEl,mod,optSel){
  var b=document.createElement('button');b.type='button';b.className='ibr-b';b.innerHTML=ICO.flag+'<span>Bildir</span>';
  b.onclick=function(){open(mod,qEl,optSel)};qEl.after(b);
 }
-function scan(){add(document.querySelector('#ilimRound .ir-question'),'ilim','#ilimRound .ir-opt');add(document.getElementById('dpQ'),'gunluk','#dpO button')}
+function scan(){add(document.querySelector('#ilimRound .ir-question'),'ilim','#ilimRound .ir-opt');add(document.getElementById('dpQ'),'gunluk','#dpO button');add(document.querySelector('#irAnswerReveal .iar-question-text'),'ilim','#ilimRound .ir-opt')}
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>

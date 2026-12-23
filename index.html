@@ -13024,7 +13024,7 @@ function add(qEl,mod,optSel){
  var b=document.createElement('button');b.type='button';b.className='ibr-b';b.innerHTML=ICO.flag+'<span>Bildir</span>';
  b.onclick=function(){open(mod,qEl,optSel)};qEl.after(b);
 }
-function scan(){add(document.querySelector('#ilimRound .ir-question'),'ilim','#ilimRound .ir-opt');add(document.getElementById('dpQ'),'gunluk','#dpO button');add(document.querySelector('#irAnswerReveal .iar-question-text'),'ilim','#ilimRound .ir-opt')}
+function scan(){add(document.querySelector('#ilimRound .ir-question'),'ilim','#ilimRound .ir-opt');add(document.getElementById('dpQ'),'gunluk','#dpO button');add(document.querySelector('#irAnswerReveal .iar-question-text'),'ilim','#ilimRound .ir-opt');add(document.getElementById('dpRevealQuestion'),'gunluk','#dpO button')}
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>

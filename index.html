@@ -12957,11 +12957,36 @@ window.__PAS_BONUS_HTML="<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta char
 
 <script>(function(){
 var st=document.createElement('style');
-st.textContent='.ibr-b{display:block;margin:2px 4px 4px auto;padding:3px 12px;font-size:12px;font-weight:800;border-radius:20px;border:1px solid #e9b949;background:#06292acc;color:#ffe39a}#ibr{position:fixed;inset:0;z-index:2147483000;background:#000b;display:flex;align-items:center;justify-content:center;padding:22px}#ibr>div{width:100%;max-width:320px;background:#0b3134;border:2px solid #e9b949;border-radius:20px;padding:16px;display:grid;gap:9px;color:#fff;text-align:center}#ibr button{padding:11px;border-radius:12px;border:1px solid #e9b94988;background:#104a4d;color:#fff;font-weight:800;font-size:15px}';
+st.textContent=`
+.ibr-b{display:flex;align-items:center;gap:5px;margin:3px 4px 6px auto;padding:5px 13px 5px 10px;font-size:12px;font-weight:800;border-radius:20px;border:1px solid #1f7a3d;background:linear-gradient(180deg,#3ecb6a,#1f9c4d);color:#eafff0;box-shadow:0 3px 0 #0f6b2c,0 4px 8px #0006}
+.ibr-b:active{transform:translateY(2px);box-shadow:0 1px 0 #0f6b2c}
+.ibr-b svg{width:14px;height:14px;flex:none}
+#ibr{position:fixed;inset:0;z-index:2147483000;background:#040b2ecc;display:flex;align-items:center;justify-content:center;padding:22px}
+#ibr>div{width:100%;max-width:320px;background:linear-gradient(180deg,#152a7a,#0a1a4a);border:2px solid #e9b949;border-radius:22px;padding:18px 16px 16px;display:grid;gap:10px;color:#fff;text-align:center;box-shadow:0 8px 0 #06123f,0 16px 28px #0008}
+.ibr-ic{width:46px;height:46px;margin:0 auto 2px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe98a,#e9b949 70%,#b4852a);box-shadow:0 4px 0 #8a6416,inset 0 2px 0 #fff6}
+.ibr-ic svg{width:24px;height:24px}
+.ibr-h{font-size:16px;font-weight:900;color:#ffe9a8;margin:0}
+.ibr-row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;border:1px solid #4c74ee55;background:#0d1f66;color:#eef2ff;font-weight:700;font-size:14px;text-align:left}
+.ibr-row:active{transform:translateY(2px);background:#132c80}
+.ibr-row svg{width:19px;height:19px;flex:none;color:#ffd978}
+.ibr-cancel{padding:11px;border-radius:14px;border:1px solid #ff6b6b55;background:#3a1420;color:#ffb4b4;font-weight:800;font-size:14px}
+.ibr-cancel:active{background:#4a1a28}
+.ibr-ok{padding:11px;border-radius:14px;border:1px solid #6f94ff;background:linear-gradient(180deg,#2f64ee,#1b43b8);color:#fff;font-weight:900;font-size:15px}
+.ibr-ok:active{transform:translateY(2px)}
+.ibr-msg{font-size:14px;line-height:1.4;color:#d9e2ff;font-weight:700}
+`;
 document.head.appendChild(st);
 var KEY='ib_bildirilen';
 function done(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
 function hash(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
+var ICO={
+ flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>',
+ cross:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ puzzle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h4a1.5 1.5 0 0 1 0 3 1.5 1.5 0 0 0 0 3h4v4a1.5 1.5 0 0 1-3 0 1.5 1.5 0 0 0-3 0v4H7v-4a1.5 1.5 0 0 0-3 0 1.5 1.5 0 0 1 0-3h3V7a1.5 1.5 0 0 1 3 0A1.5 1.5 0 0 0 9 4z"/></svg>',
+ pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5l4 4L7 21l-5 1 1-5L16.5 3.5z"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+};
 async function send(d,id){
  var x=await window.ibFbAuth();await x.au.authStateReady();if(!x.au.currentUser)await x.U.signInAnonymously(x.au);
  var F=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),uid=x.au.currentUser.uid;
@@ -12976,24 +13001,27 @@ function open(mod,qEl,optSel){
  if(t&&!answered){t.p();paused=true}
  var m=document.createElement('div');m.id='ibr';var c=document.createElement('div');m.appendChild(c);
  function close(){m.remove();if(paused&&qEl.isConnected&&qEl.offsetParent)t.r()}
- function btn(n,f){var b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=f;c.appendChild(b);return b}
- function msg(s){c.textContent='';var p=document.createElement('b');p.textContent=s;c.appendChild(p);btn('Tamam',close)}
- if(done().indexOf(id)>-1){msg('Bu soruyu zaten bildirdin.')}else{
-  var h=document.createElement('b');h.textContent='Bu soruda sorun ne?';c.appendChild(h);
-  ['Cevap yanlış','Soru mantıksız','Yazım hatası','Diğer'].forEach(function(s){btn(s,async function(){
-   msg('Gönderiliyor…');
-   try{await Promise.race([send({mod:mod,soru:q.slice(0,600),siklar:o,sebep:s},id),new Promise(function(_,no){setTimeout(no,10000)})]);
+ function btn(n,f,ic,cls){var b=document.createElement('button');b.type='button';b.className=cls||'ibr-row';if(ic)b.innerHTML=ic+'<span>'+n+'</span>';else b.textContent=n;b.onclick=f;c.appendChild(b);return b}
+ function icon(svg){var w=document.createElement('div');w.className='ibr-ic';w.innerHTML=svg;c.appendChild(w)}
+ function msg(s,ic){c.textContent='';icon(ic||ICO.check);var p=document.createElement('div');p.className='ibr-msg';p.textContent=s;c.appendChild(p);var ok=document.createElement('button');ok.type='button';ok.className='ibr-ok';ok.textContent='Tamam';ok.onclick=close;c.appendChild(ok)}
+ if(done().indexOf(id)>-1){msg('Bu soruyu zaten bildirdin.',ICO.check)}else{
+  icon(ICO.flag);
+  var h=document.createElement('div');h.className='ibr-h';h.textContent='Bu soruda sorun ne?';c.appendChild(h);
+  var reasons=[['Cevap yanlış',ICO.cross],['Soru mantıksız',ICO.puzzle],['Yazım hatası',ICO.pencil],['Diğer',ICO.dots]];
+  reasons.forEach(function(r){btn(r[0],async function(){
+   msg('Gönderiliyor…',ICO.flag);
+   try{await Promise.race([send({mod:mod,soru:q.slice(0,600),siklar:o,sebep:r[0]},id),new Promise(function(_,no){setTimeout(no,10000)})]);
     try{localStorage.setItem(KEY,JSON.stringify(done().concat(id).slice(-300)))}catch(e){}
-    msg('Teşekkürler, inceleyeceğiz.')
-   }catch(e){msg('Gönderilemedi. İnternetini kontrol edip tekrar dene.')}
-  })});
-  btn('Vazgeç',close);
+    msg('Teşekkürler, inceleyeceğiz.',ICO.check)
+   }catch(e){msg('Gönderilemedi. İnternetini kontrol edip tekrar dene.',ICO.cross)}
+  },r[1])});
+  btn('Vazgeç',close,null,'ibr-cancel');
  }
  document.body.appendChild(m);
 }
 function add(qEl,mod,optSel){
  if(!qEl||(qEl.nextElementSibling&&qEl.nextElementSibling.classList.contains('ibr-b')))return;
- var b=document.createElement('button');b.type='button';b.className='ibr-b';b.textContent='⚑ Bildir';
+ var b=document.createElement('button');b.type='button';b.className='ibr-b';b.innerHTML=ICO.flag+'<span>Bildir</span>';
  b.onclick=function(){open(mod,qEl,optSel)};qEl.after(b);
 }
 function scan(){add(document.querySelector('#ilimRound .ir-question'),'ilim','#ilimRound .ir-opt');add(document.getElementById('dpQ'),'gunluk','#dpO button')}

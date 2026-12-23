@@ -1229,7 +1229,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
       <button class="ibk" id="iBack" aria-label="Kapat">×</button>
       <div class="ilt">Hoş geldin!</div>
       <div class="ils">Oyunda görünecek adını yaz</div>
-      <input class="inm" id="iNm" maxlength="14" placeholder="Kullanıcı adı" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Kullanıcı adı">
+      <input class="inm" id="iNm" maxlength="12" placeholder="Kullanıcı adı" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Kullanıcı adı">
       <div class="ierr" id="iErr"></div>
       <div class="iavs" role="group" aria-label="Cinsiyet"><button type="button" class="iav a0" data-v="0" aria-label="Erkek"><span>Erkek</span></button><button type="button" class="iav a1" data-v="1" aria-label="Hanım"><span>Hanım</span></button></div>
       <button class="igo" id="iGo" aria-label="Başla">BAŞLA</button>
@@ -3822,7 +3822,7 @@ function afterFacebook(user){
       rememberFacebookAccount(user);
       var n='';try{n=localStorage.getItem(NM_KEY)||''}catch(e){}
       if(n){try{localStorage.removeItem(AUTH_KEY)}catch(e){}applyAv();homeUpd();closeIntro();return}
-      NMI.value=String(user.displayName||'').normalize('NFC').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g,'').slice(0,14);NMI.readOnly=false;selAv=-1;markAv();ERR.textContent='';LG.classList.add('on');
+      NMI.value=String(user.displayName||'').normalize('NFC').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g,'').slice(0,12);NMI.readOnly=false;selAv=-1;markAv();ERR.textContent='';LG.classList.add('on');
       setTimeout(function(){try{NMI.focus()}catch(e){}},380)
     }
     var busyFb=false;
@@ -3877,7 +3877,7 @@ function afterFacebook(user){
       rememberGoogleAccount(user,(user&&user.providerData||[]).find(x=>x.providerId==='google.com')?.uid||'');
       var n='';try{n=localStorage.getItem(NM_KEY)||''}catch(e){}
       if(n){try{localStorage.removeItem(AUTH_KEY)}catch(e){}applyAv();homeUpd();closeIntro();return}
-      NMI.value=String(user.displayName||'').normalize('NFC').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g,'').slice(0,14);NMI.readOnly=false;selAv=-1;markAv();ERR.textContent='';LG.classList.add('on');
+      NMI.value=String(user.displayName||'').normalize('NFC').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g,'').slice(0,12);NMI.readOnly=false;selAv=-1;markAv();ERR.textContent='';LG.classList.add('on');
       setTimeout(function(){try{NMI.focus()}catch(e){}},380)}
     var busyG=false;
     /* Android uygulaması içinde: Google girişi telefonun kendi hesap seçicisiyle yapılır (WebView'de popup çalışmaz) */
@@ -4015,8 +4015,10 @@ function afterFacebook(user){
     try{vib(160)}catch(e){}
   }
   function closeBlockedUsernameWarning(){var m=document.getElementById('blockedUsernameWarning');if(m){m.classList.remove('show');setTimeout(function(){if(m.parentNode)m.parentNode.removeChild(m)},190)}try{NMI.focus()}catch(e){}}
+  /* yeni ad en fazla 12 harf; önceden alınmış uzun adlar girişte kilitlenmesin */
+  function nmMax(){var v='';try{v=localStorage.getItem(NM_KEY)||''}catch(e){}return v.length>12?14:12}
   function go(){
-    var n=String(NMI.value).normalize('NFC').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g,'').slice(0,14);NMI.value=n;
+    var n=String(NMI.value).normalize('NFC').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g,'').slice(0,nmMax());NMI.value=n;
     var savedName='';try{savedName=localStorage.getItem(NM_KEY)||''}catch(e){}
     if(savedName&&savedName.toLocaleLowerCase('tr')!==n.toLocaleLowerCase('tr')){ERR.textContent='';window.showAccountLock('Bu cihazda yalnızca bir kullanıcı hesabı kullanılabilir. Hesap değiştirmek için önce mevcut hesabı sil.');return}
     if(isBlockedUsername(n)){
@@ -4026,6 +4028,7 @@ function afterFacebook(user){
     }
     if(n&&isReservedUsername(n)){ERR.textContent='Bu kullanıcı adı kullanılamaz. Başka bir ad seç.';NMI.classList.remove('bad');void NMI.offsetWidth;NMI.classList.add('bad');try{vib(120)}catch(e){}try{NMI.focus()}catch(e){}return}
     if(!n){ERR.textContent='Lütfen kullanıcı adınızı giriniz';NMI.classList.remove('bad');void NMI.offsetWidth;NMI.classList.add('bad');vib(120);try{NMI.focus()}catch(e){}return}
+    if(!savedName&&n.length<3){ERR.textContent='Kullanıcı adı en az 3 harf olmalı';try{vib(120)}catch(e){}try{NMI.focus()}catch(e){}return}
     if(selAv<0){ERR.textContent='Lütfen cinsiyetinizi seçiniz';try{vib(120)}catch(e){}return}
     var localTaken=false;
     try{
@@ -4084,7 +4087,8 @@ function afterFacebook(user){
     applyAv();homeUpd();closeIntro()}
   document.getElementById('iGo').onclick=go;
   NMI.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go()}};
-  NMI.oninput=function(){var v=NMI.value,c=String(v).normalize('NFC').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g,'').slice(0,14);if(c!==v){NMI.value=c;ERR.textContent='Sadece harf kullanabilirsin'}else ERR.textContent=''};
+  NMI.onfocus=function(){NMI.maxLength=nmMax()};
+  NMI.oninput=function(){var v=NMI.value,c=String(v).normalize('NFC').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g,'').slice(0,nmMax());if(c!==v){NMI.value=c;ERR.textContent='Sadece harf kullanabilirsin'}else ERR.textContent=''};
   function restoreSavedAccount(){
     var routeVersion=window.__accountRouteVersion||0,name='',signedOut=false,provider='';try{name=localStorage.getItem(NM_KEY)||'';signedOut=localStorage.getItem(AUTH_KEY)==='1';provider=currentAccountProvider()}catch(e){}
     var revealLogin=function(){document.documentElement.classList.remove('restore-saved-account')};
@@ -27170,7 +27174,7 @@ html body #onlineClassPage #ocBar{bottom:auto;max-height:calc(58% - 80px)}
 /* sıralama kartı: sayfanın üstündeki boşlukta */
 html body #onlineClassPage #ocBar{top:max(8px,env(safe-area-inset-top))!important;left:52px!important;right:8px!important;width:auto!important;bottom:auto}
 #ocBar .oc-head{padding:0 0 2px;margin-bottom:2px;font-size:12px;line-height:16px}
-#ocBar .oc-p{width:50%;height:20px;grid-template-columns:15px minmax(0,1fr) auto;column-gap:4px;padding:0 5px 0 3px;border-radius:6px}
+#ocBar .oc-p{width:50%;height:20px;grid-template-columns:15px minmax(0,max-content) max-content;justify-content:start;column-gap:4px;padding:0 5px 0 3px;border-radius:6px}
 #ocBar .oc-p i{grid-row:auto;width:15px;height:15px;font-size:9px}
 #ocBar .oc-p b{font-size:11px}
 #ocBar .oc-p span{font-size:9.5px;white-space:nowrap}

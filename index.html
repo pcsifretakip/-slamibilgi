@@ -1375,25 +1375,40 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
  function meName(){try{return localStorage.getItem('islamibilgi_name')||'Oyuncu'}catch(e){return 'Oyuncu'}}
  function plist(){return players&&players.length?players:[{name:meName(),points:0}]}
  var lastSig={};
+ var rows={},head=null,list=null,RH=44;
  function renderBar(){
    if(!bar||!track||!page.classList.contains('open'))return;
-   var st=NET.st||{},sc=bar.scrollTop;
+   if(!list){
+    track.innerHTML='';head=document.createElement('div');head.className='oc-head';
+    list=document.createElement('div');list.className='oc-list';track.appendChild(head);track.appendChild(list);
+   }
+   var st=NET.st||{};
    var L=plist().slice().sort(function(a,b){var d=(b.points||0)-(a.points||0);return d||String(a.uid||a.name).localeCompare(String(b.uid||b.name))});
-   track.innerHTML='';
-   var head=document.createElement('div');head.className='oc-head';head.textContent='Sınıfta '+(players?players.length:1)+' kişi';track.appendChild(head);
+   head.textContent='👥 '+(players?players.length:1);
+   var seen={};
    L.forEach(function(p,ix){
-    var u=p.uid,mine=!!(u&&u===NET.uid),k='';
+    var u=p.uid,key=String(u||NET.uid||p.name),r=rows[key];seen[key]=1;
+    if(!r){
+     var e=document.createElement('button');e.type='button';
+     var n=document.createElement('i'),nm=document.createElement('b'),pt=document.createElement('span');
+     e.appendChild(n);e.appendChild(nm);e.appendChild(pt);
+     r=rows[key]={e:e,n:n,nm:nm,pt:pt,ix:ix,t:null};
+     e.addEventListener('click',function(){if(u&&u!==NET.uid&&window.__openPlayerFriendModal)window.__openPlayerFriendModal(u,r.nm.textContent)});
+     list.appendChild(e);
+    }
+    var k='';
     if(st.phase==='ans'&&st.claim&&st.claim.u===u)k=' claim';
     else if(st.phase==='result'&&st.res&&st.res.u===u)k=st.res.ok?' ok':' no';
-    var e=document.createElement('button'),n=document.createElement('i'),nm=document.createElement('b'),pt=document.createElement('span');
-    e.type='button';e.className='oc-p'+(ix<3?' oc-r'+(ix+1):'')+(mine?' me':'')+k;
-    n.textContent=ix+1;nm.textContent=p.name||'Oyuncu';
-    pt.textContent=(p.points||0)+' puan'+(k===' ok'?' (+10)':k===' no'?' (-5)':'');
-    e.appendChild(n);e.appendChild(nm);e.appendChild(pt);
-    if(u&&!mine)e.addEventListener('click',function(){if(window.__openPlayerFriendModal)window.__openPlayerFriendModal(u,p.name||'Oyuncu')});
-    track.appendChild(e);
+    /* Formula 1 tablosu gibi: sırası yükselen kayarak üste çıkar */
+    var up=ix<r.ix,down=ix>r.ix;
+    if(up||down){clearTimeout(r.t);r.move=up?' up':' down';r.t=setTimeout(function(){r.move='';r.e.classList.remove('up','down')},1300)}
+    r.ix=ix;
+    r.e.className='oc-p'+(ix<3?' oc-r'+(ix+1):'')+(u&&u===NET.uid?' me':'')+k+(r.move||'');
+    r.e.style.transform='translateY('+(ix*RH)+'px)';
+    r.n.textContent=ix+1;r.nm.textContent=p.name||'Oyuncu';r.pt.textContent=(p.points||0)+' puan';
    });
-   bar.scrollTop=sc;
+   Object.keys(rows).forEach(function(key){if(!seen[key]){rows[key].e.remove();delete rows[key]}});
+   list.style.height=(L.length*RH)+'px';
   }
  function refreshBar(){
    var st=NET.st||{};
@@ -1594,9 +1609,10 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
  var note=document.getElementById('ocNote');
  function layoutNote(){
   if(!note)return;
-  var g=geom(),x=Math.max(92,Math.min(130,g.W*.27))+14,h=50;
-  note.style.left=x+'px';note.style.top=(g.H-h-18)+'px';note.style.width=(g.W-x-8)+'px';note.style.height=h+'px';placeBtn(g);
-  var sp=note.firstElementChild,f=13;
+  var g=geom(),top=Math.max(48,g.oy+312*g.s),h=Math.max(44,g.top-4-top);
+  note.lang='tr';
+  note.style.left=g.left+'px';note.style.top=top+'px';note.style.width=g.pw+'px';note.style.height=h+'px';placeBtn(g);
+  var sp=note.firstElementChild,f=15;
   for(var n=0;n<30;n++){note.style.fontSize=f+'px';if(sp.offsetHeight<=h-6||f<=8)break;f-=.5}
  }
  function syncNote(){if(!note)return;if(chosen&&page.classList.contains('open')){note.classList.add('show');layoutNote()}else note.classList.remove('show')}
@@ -1608,6 +1624,10 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
    var a=Number(q.a);if(!Number.isInteger(a)||a<0||a>3)return;
    var qq=q.q.trim(),o=q.o.slice(0,4).map(function(v){return String(v==null?'':v).trim()});
    if(!qq||o.some(function(v){return !v}))return;
+   /* Tek başına anlaşılmayan sorular sınıfa gelmez: kıssa serisi ve kimden/neyden bahsettiği belli olmayanlar */
+   if(/Peygamberler Tarihi/.test(String(q.e)))return;
+   var ozel=/['’]/.test(qq)||qq.split(/\s+/).slice(1).some(function(w){var c=w.charAt(0);return c!==c.toLocaleLowerCase('tr')});
+   if(!ozel&&(/^islam_tarihi/.test(String(q.id))||/(^|\s)(bu|şu|o|bunun|onun|buna|ona|bunu|onu|burada|orada|o sırada|o dönemde|kendisine|kral|kraliçe|kavmi|adam|çocuk)(\s|\?|$)/i.test(qq)))return;
    if(/_{3,}/.test(qq))return; /* boşluk doldurma sorularının şıkları rastgele kelime olduğu için mantıksız: oyundan çıkarıldı */
    var nn=o.filter(function(v){return /^\d+$/.test(v)}).length;if(nn>0&&nn<o.length)return; /* sayı + kelime karışık şıkları ele */
    bank.push({q:qq,o:o,a:a,idx:idx,max:Math.max.apply(null,o.map(function(v){return v.length}))});
@@ -27107,17 +27127,22 @@ html body #onlineClassPage #obq,html body #onlineClassPage #obq.show{padding:2% 
 html body #onlineClassPage #obqC{gap:6% 2.5%}
 html body #onlineClassPage #obqC .ob{border-radius:7px;padding:0 4%}
 html body #onlineClassPage #ocBar{position:absolute;z-index:29;left:6px;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding:0;overflow-y:auto;border:0;background:transparent;pointer-events:auto;scrollbar-width:none}
-html body #onlineClassPage #ocBar .oc-track{display:flex;flex-direction:column;gap:5px}
-#ocBar .oc-head,#ocBar .oc-p{box-sizing:border-box;width:100%;flex:0 0 auto;background:rgba(11,28,62,.9);border:1px solid rgba(232,191,105,.55);border-radius:10px;font-family:Nunito,system-ui,sans-serif;color:#fff2c8}
-#ocBar .oc-head{padding:5px 4px;text-align:center;font-size:11px;font-weight:900;color:#ffd978}
-#ocBar .oc-p{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:5px;align-items:center;padding:5px;text-align:left;cursor:pointer}
+html body #onlineClassPage #ocNote{text-transform:uppercase;bottom:auto;right:auto}
+html body #onlineClassPage #ocBar{bottom:auto;max-height:calc(58% - 80px)}
+#ocBar .oc-track{display:block;box-sizing:border-box;padding:4px;background:rgba(9,22,52,.92);border:1.5px solid rgba(232,191,105,.8);border-radius:12px;font-family:Nunito,system-ui,sans-serif;color:#fff2c8}
+#ocBar .oc-head{padding:3px 0 6px;text-align:center;font-size:13px;font-weight:900;color:#ffd978;border-bottom:1px solid rgba(232,191,105,.4);margin-bottom:4px}
+#ocBar .oc-list{position:relative;transition:height .4s}
+#ocBar .oc-p{position:absolute;left:0;top:0;width:100%;height:40px;box-sizing:border-box;display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:5px;align-content:center;align-items:center;padding:2px 4px;text-align:left;font-family:inherit;color:inherit;background:#132c5c;border:1px solid transparent;border-radius:7px;cursor:pointer;transition:transform .8s cubic-bezier(.3,1.25,.5,1),background-color .3s}
 #ocBar .oc-p i{grid-row:1/3;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:900 10px/1 Nunito,system-ui,sans-serif;font-style:normal;background:#e8bf69;color:#2a1b00}
 #ocBar .oc-p b{font-size:12px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ocBar .oc-p span{font-size:10px;font-weight:800;color:#e8bf69}
 #ocBar .oc-r2 i{background:#cfe0ee}#ocBar .oc-r3 i{background:#e29a66}
-#ocBar .oc-p.me{border:2px solid #ffe17a}
-#ocBar .oc-p.claim{background:#5b2da8;border-color:#d9c2ff}
-#ocBar .oc-p.ok{background:#12762f;border-color:#b6ffcb}
-#ocBar .oc-p.no{background:#a11818;border-color:#ffc3c3}
+#ocBar .oc-p.me{border-color:#ffe17a}
+#ocBar .oc-p.claim{background:#5b2da8}
+#ocBar .oc-p.ok{background:#12762f}
+#ocBar .oc-p.no{background:#a11818}
+#ocBar .oc-p.up{z-index:2;box-shadow:0 0 12px 2px #42ed77;border-color:#b6ffcb}
+#ocBar .oc-p.down{z-index:1;opacity:.85}
 #ocBar .oc-p.ok span,#ocBar .oc-p.no span,#ocBar .oc-p.claim span{color:#fff}
+@media(prefers-reduced-motion:reduce){#ocBar .oc-p{transition:none}}
 </style>

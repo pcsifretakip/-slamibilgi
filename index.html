@@ -1375,7 +1375,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
  function meName(){try{return localStorage.getItem('islamibilgi_name')||'Oyuncu'}catch(e){return 'Oyuncu'}}
  function plist(){return players&&players.length?players:[{name:meName(),points:0}]}
  var lastSig={};
- var rows={},head=null,list=null,RH=44;
+ var rows={},head=null,list=null,RH=22;
  function renderBar(){
    if(!bar||!track||!page.classList.contains('open'))return;
    if(!list){
@@ -1385,7 +1385,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
    var st=NET.st||{};
    var L=plist().slice().sort(function(a,b){var d=(b.points||0)-(a.points||0);return d||String(a.uid||a.name).localeCompare(String(b.uid||b.name))});
    head.textContent='👥 '+(players?players.length:1);
-   var seen={};
+   var seen={},per=Math.max(4,Math.ceil(L.length/2));
    L.forEach(function(p,ix){
     var u=p.uid,key=String(u||NET.uid||p.name),r=rows[key];seen[key]=1;
     if(!r){
@@ -1404,18 +1404,18 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
     if(up||down){clearTimeout(r.t);r.move=up?' up':' down';r.t=setTimeout(function(){r.move='';r.e.classList.remove('up','down')},1300)}
     r.ix=ix;
     r.e.className='oc-p'+(ix<3?' oc-r'+(ix+1):'')+(u&&u===NET.uid?' me':'')+k+(r.move||'');
-    r.e.style.transform='translateY('+(ix*RH)+'px)';
-    r.n.textContent=ix+1;r.nm.textContent=p.name||'Oyuncu';r.pt.textContent=(p.points||0)+' puan';
+    r.e.style.transform='translate('+(ix<per?0:100)+'%,'+((ix%per)*RH)+'px)';
+    r.n.textContent=ix+1;r.nm.textContent=p.name||'Oyuncu';r.pt.textContent=(p.points||0)+' dirhem';
    });
    Object.keys(rows).forEach(function(key){if(!seen[key]){rows[key].e.remove();delete rows[key]}});
-   list.style.height=(L.length*RH)+'px';
+   list.style.height=(Math.min(L.length,per)*RH)+'px';
   }
  function refreshBar(){
    var st=NET.st||{};
    var l=Object.keys(NET.pl).map(function(u){
     var p=NET.pl[u]||{},pts=p.p||0;
     /* Sonuç açıklanır açıklanmaz herkeste sıralama anında değişsin: puan henüz yazılmadıysa beklenen puanı göster */
-    if(st.phase==='result'&&st.res&&st.res.u===u&&p.lq!==st.qn)pts=st.res.ok?pts+10:Math.max(0,pts-5);
+    if(st.phase==='result'&&st.res&&st.res.u===u&&p.lq!==st.qn)pts=st.res.ok?pts+5:pts;
     return{uid:u,name:p.n,points:pts};
    });
    window.onlineClassSetPlayers(l);
@@ -1553,7 +1553,8 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
   var st=NET.st,p=myP();if(!chosen||!p){ansBtn.classList.remove('show');return}
   var open=st.phase==='open';
   if(open&&canClaim()){ansBtn.classList.add('show');phase='open'}else ansBtn.classList.remove('show');
-  if(p.jq===st.qn&&st.phase!=='count')setNote('<b>Soru sorulmakta</b>, sıradaki soruyu bekle');
+  if(st.phase==='result'&&NET.msg&&NET.msg.qn===st.qn)setNote(NET.msg.h);
+  else if(p.jq===st.qn&&st.phase!=='count')setNote('<b>Soru sorulmakta</b>, sıradaki soruyu bekle');
   else if(open&&(p.w||0)>=2)setNote('<b>Bu soruyu başkalarına bırak</b>');
   else if(st.phase==='ans'&&st.claim&&NET.pl[st.claim.u])setNote('<b>'+String(NET.pl[st.claim.u].n||'Oyuncu').replace(/[<>&]/g,'')+'</b> cevaplıyor');
   else setNote(NOTE_DEF);
@@ -1566,10 +1567,31 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
   D.update(D.ref(NET.db),o).catch(function(e){console.warn('bq',e)});
  }
  function scoreMe(st){
-  var p=myP(),r=st.res;if(!p||!r||r.u!==NET.uid||p.lq===st.qn)return;
-  var o={},b=RP+'players/'+NET.uid+'/';
-  o[b+'p']=r.ok?(p.p||0)+10:Math.max(0,(p.p||0)-5);o[b+'w']=r.ok?0:(p.w||0)+1;o[b+'lq']=st.qn;
-  NET.D.update(NET.D.ref(NET.db),o).catch(function(e){console.warn('score',e)});
+  var p=myP(),r=st.res;if(!p||!r||r.u!==NET.uid||p.lq===st.qn||NET.paid===st.qn)return;
+  NET.paid=st.qn;
+  if(r.ok)payDirhem(5);
+  var b=RP+'players/'+NET.uid+'/';
+  function put(score){var o={};o[b+'p']=score;o[b+'w']=r.ok?0:(p.w||0)+1;o[b+'lq']=st.qn;return NET.D.update(NET.D.ref(NET.db),o)}
+  /* p = sınıfta kazanılan dirhem. Veritabanı kuralı eski puanlamayı şart koşarsa oyun takılmasın diye eskisi yazılır */
+  put((p.p||0)+(r.ok?5:0)).catch(function(){return put(r.ok?(p.p||0)+10:Math.max(0,(p.p||0)-5))}).catch(function(e){console.warn('score',e)});
+ }
+ function payDirhem(n){
+  try{
+   var v=(parseInt(localStorage.getItem('islamQuizWalletV1')||'0',10)||0)+n;
+   localStorage.setItem('islamQuizWalletV1',String(v)); /* sunucudaki cüzdana da işlenir */
+   var el=document.getElementById('homeWalletValue');if(el)el.textContent=String(v);
+   if(typeof playDirhemSound==='function')setTimeout(playDirhemSound,1800);
+  }catch(e){console.warn('dirhem',e)}
+ }
+ /* Sesli tebrik / teselli: koddaki IB_SES listesinden rastgele biri, odadaki herkes duyar */
+ function classVoice(st){
+  var r=st.res,S=window.IB_SES||{},L=(r.ok?S.dogru:S.yanlis)||[];if(!L.length)return;
+  var it=L[Math.floor(Math.random()*L.length)],who=String((NET.pl[r.u]||{}).n||'Oyuncu').replace(/[<>&]/g,'');
+  NET.msg={qn:st.qn,h:'<b>'+it.t+'</b> '+who+(r.ok?' +5 dirhem':'')};
+  try{if(typeof SND!=='undefined'&&!SND)return;
+   var fail=function(){if(r.ok){if(typeof playCorrectSound==='function')playCorrectSound()}else if(typeof playWrongSound==='function')playWrongSound()};
+   var au=new Audio(it.f),pr=au.play();if(pr&&pr.catch)pr.catch(fail);
+  }catch(e){console.warn('ses',e)}
  }
  function render(){
   var st=NET.st,ph=st.phase;if(!page.classList.contains('open')||!chosen)return;
@@ -1582,7 +1604,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
    else if(ph==='result'){
     if(!cur){var q3=qBy(st.qi);if(q3)showQ(q3)}phase='result';var r=st.res;
     if(r){if(r.p>=0&&bc.children[r.p])bc.children[r.p].classList.add(r.a===r.p?'ok':'no');if(r.u===NET.uid){doFlash(r.ok?'ok':'no');scoreMe(st)}
-     if(NET.snd!==st.qn){NET.snd=st.qn;try{if(r.ok){if(typeof playCorrectSound==='function')playCorrectSound()}else{if(typeof playWrongSound==='function')playWrongSound()}}catch(e){}}}
+     if(NET.snd!==st.qn){NET.snd=st.qn;classVoice(st)}}
    }else{hideQuestion();phase='idle'}
   }
   updBtn();applySeats();
@@ -1600,7 +1622,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
  var seating=false,chosen=null,board=document.getElementById('obq'),bq=document.getElementById('obqQ'),bc=document.getElementById('obqC'),recent=[];
  function geom(){var r=page.getBoundingClientRect(),W=r.width,H=r.height,wide=W/H>.75,s=wide?H/1672:Math.max(W/941,H/1672),ox=(W-941*s)/2,oy=(H-1672*s)/2;return{W:W,H:H,s:s,ox:ox,oy:oy,left:ox+195*s,top:oy+442*s,pw:545*s,ph:314*s}}
  function placeBtn(g){if(!ansBtn)return;var d=Math.round(Math.max(68,Math.min(92,g.W*.21)));ansBtn.style.setProperty('--ocd',d+'px');ansBtn.style.left=(g.W/2)+'px';ansBtn.style.top=(g.oy+960*g.s)+'px';ansBtn.style.fontSize='17px'}
- function layoutColumn(){if(!bar)return;var g=geom();bar.style.top=(g.top+g.ph+28*g.s)+'px';bar.style.width=Math.round(Math.max(92,Math.min(130,g.W*.27)))+'px'}
+ function layoutColumn(){if(!bar)return;var g=geom(),noteTop=Math.max(48,g.oy+312*g.s);bar.style.maxHeight=Math.max(48,noteTop-14)+'px'}
  function layoutBoard(){
   var g=geom();
   board.style.left=g.left+'px';board.style.top=g.top+'px';board.style.width=g.pw+'px';board.style.height=g.ph+'px';
@@ -27145,4 +27167,11 @@ html body #onlineClassPage #ocBar{bottom:auto;max-height:calc(58% - 80px)}
 #ocBar .oc-p.down{z-index:1;opacity:.85}
 #ocBar .oc-p.ok span,#ocBar .oc-p.no span,#ocBar .oc-p.claim span{color:#fff}
 @media(prefers-reduced-motion:reduce){#ocBar .oc-p{transition:none}}
+/* sıralama kartı: sayfanın üstündeki boşlukta */
+html body #onlineClassPage #ocBar{top:max(8px,env(safe-area-inset-top))!important;left:52px!important;right:8px!important;width:auto!important;bottom:auto}
+#ocBar .oc-head{padding:0 0 2px;margin-bottom:2px;font-size:12px;line-height:16px}
+#ocBar .oc-p{width:50%;height:20px;grid-template-columns:15px minmax(0,1fr) auto;column-gap:4px;padding:0 5px 0 3px;border-radius:6px}
+#ocBar .oc-p i{grid-row:auto;width:15px;height:15px;font-size:9px}
+#ocBar .oc-p b{font-size:11px}
+#ocBar .oc-p span{font-size:9.5px;white-space:nowrap}
 </style>

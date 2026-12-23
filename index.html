@@ -13029,26 +13029,56 @@ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 <style id="ib-joker-hint-css">
-#ibJokerHint{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,9,27,.35)}
-#ibJokerHint .h{display:flex;align-items:center;gap:13px;max-width:340px;padding:15px 17px;border:2px solid #ffd36a;border-radius:18px;background:linear-gradient(160deg,#193b78,#07122c);color:#f2f7ff;font:800 15px/1.4 "Nunito",system-ui,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.6);animation:ibJh .25s ease-out}
-#ibJokerHint svg{flex:0 0 44px;width:44px;height:44px}
-#ibJokerHint b{display:block;color:#ffe184;font-size:16px}
-@keyframes ibJh{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){#ibJokerHint .h{animation:none}}
+#ibJokerHint{position:fixed;inset:0;z-index:2147483646;touch-action:none;cursor:pointer;font-family:"Nunito",system-ui,sans-serif;animation:ibJh .3s ease-out}
+#ibJokerHint .blur{position:absolute;background:rgba(3,9,27,.62);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#ibJokerHint .ring{position:absolute;border:3px solid #ffd36a;border-radius:16px;box-shadow:0 0 18px 3px rgba(255,211,106,.75),inset 0 0 12px rgba(255,211,106,.35)}
+#ibJokerHint .card{position:absolute;left:50%;transform:translateX(-50%);width:min(88%,330px);box-sizing:border-box;padding:16px 16px 14px;text-align:center;color:#e6efff;border:2px solid #ffd36a;border-radius:20px;background:linear-gradient(165deg,#1d4389,#07122c);box-shadow:0 18px 44px rgba(0,0,0,.6)}
+#ibJokerHint .card svg{width:34px;height:34px;display:block;margin:0 auto 6px}
+#ibJokerHint h4{margin:0 0 5px;color:#ffe184;font-size:19px;font-weight:900}
+#ibJokerHint p{margin:0;font-size:14px;font-weight:700;line-height:1.45}
+#ibJokerHint .dots{display:flex;justify-content:center;gap:6px;margin:11px 0}
+#ibJokerHint .dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.28)}
+#ibJokerHint .dots i.on{width:20px;background:#ffd36a}
+#ibJokerHint button{width:100%;padding:11px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffe184,#e6ad39);color:#302200;font:900 15px "Nunito",system-ui,sans-serif}
+@keyframes ibJh{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#ibJokerHint{animation:none}}
 </style>
 <script id="ib-joker-hint-js">
-/* İlk yanlıştan sonra bir kez joker hatırlatması (İlim Puanı + Günlük ortak) */
+/* İlk yanlıştan sonra bir kez: her yer buğulu, haklar tek tek net gösterilir */
 window.ibJokerHint=function(done){
-  var K='ibJokerHintSeenV1';
+  var K='ibJokerHintSeenV2';
   if(window.ibJokerHintSeen){done();return}
-  try{if(localStorage.getItem(K)){done();return}localStorage.setItem(K,'1')}catch(e){}
-  window.ibJokerHintSeen=true;
-  var el=document.createElement('div');el.id='ibJokerHint';el.setAttribute('role','status');
-  el.innerHTML='<div class="h"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#ffe184" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3v9M19 8l5-5 5 5"/><path d="M18 35c-3-2-6-5-6-9a12 12 0 0 1 24 0c0 4-3 7-6 9v4H18z" fill="rgba(255,225,132,.18)"/><path d="M19 45h10"/></svg><div><b>İpucu</b>Zorlandığında yukarıdaki haklarını kullanabilirsin.</div></div>';
-  var closed=false;function close(){if(closed)return;closed=true;clearTimeout(t);el.remove();done()}
-  var t=setTimeout(close,3500);
-  setTimeout(function(){el.onclick=close},600);
+  try{if(localStorage.getItem(K)){done();return}}catch(e){}
+  var daily=document.getElementById('dailyPlay'),isDaily=daily&&daily.classList.contains('on');
+  var list=[].slice.call(document.querySelectorAll(isDaily?'#dpJ .dp-jk':'#ilimRound .ir-joker[data-joker]')).filter(function(b){return b.getBoundingClientRect().width>0});
+  if(!list.length){done();return}
+  window.ibJokerHintSeen=true;try{localStorage.setItem(K,'1')}catch(e){}
+  var info={feraset:['Feraset','Yanlış şıkları eler, işin kolaylaşır.'],seyirci:['Cemaate Sor','Cemaatin hangi şıkka ne kadar oy verdiğini görürsün.'],molla:['Mollaya Sor','Molla sana doğru bildiği şıkkı söyler.'],ciftcevap:['Çift Cevap','İlk cevabın yanlışsa bir kez daha seçersin.']};
+  var el=document.createElement('div');el.id='ibJokerHint';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  el.innerHTML='<div class="blur"></div><div class="blur"></div><div class="blur"></div><div class="blur"></div><div class="ring"></div><div class="card" aria-live="polite"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#ffe184" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3v9M19 8l5-5 5 5"/><path d="M18 35c-3-2-6-5-6-9a12 12 0 0 1 24 0c0 4-3 7-6 9v4H18z" fill="rgba(255,225,132,.18)"/><path d="M19 45h10"/></svg><h4></h4><p></p><div class="dots"></div><button type="button"></button></div>';
   document.body.appendChild(el);
+  var n=0,timer,last=0,q=function(x){return el.querySelector(x)},blur=el.querySelectorAll('.blur'),card=q('.card');
+  function box(e,l,t,w,h){e.style.cssText='left:'+l+'px;top:'+t+'px;width:'+Math.max(0,w)+'px;height:'+Math.max(0,h)+'px'}
+  function place(){
+    var r=list[n].getBoundingClientRect(),W=el.clientWidth,H=el.clientHeight,p=4,L=r.left-p,T=r.top-p,w=r.width+2*p,h=r.height+2*p;
+    box(blur[0],0,0,W,T);box(blur[1],0,T+h,W,H-T-h);box(blur[2],0,T,L,h);box(blur[3],L+w,T,W-L-w,h);
+    box(q('.ring'),L,T,w,h);
+    var below=T+h+16;card.style.top=(below+card.offsetHeight<H?below:Math.max(10,T-card.offsetHeight-16))+'px';
+  }
+  function show(){
+    var b=list[n],k=b.getAttribute(isDaily?'data-j':'data-joker'),d=info[k]||[k,''];
+    q('h4').textContent=d[0];q('p').textContent=(n===0?'Yukarıdaki hakların sana yardım eder. ':'')+d[1];
+    q('.dots').innerHTML=list.map(function(_,i){return '<i'+(i===n?' class="on"':'')+'></i>'}).join('');
+    q('button').textContent=n<list.length-1?'Sıradaki':'Anladım';
+    place();clearTimeout(timer);timer=setTimeout(next,4000);
+  }
+  function next(){
+    if(++n<list.length){show();return}
+    clearTimeout(timer);removeEventListener('resize',place);el.remove();done();
+  }
+  el.onclick=function(){var now=Date.now();if(now-last<450)return;last=now;next()};
+  addEventListener('resize',place);
+  last=Date.now();show();
 };
 </script>
 </body>

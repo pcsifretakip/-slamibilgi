@@ -6781,7 +6781,7 @@ function handleWrong(timeout){
  const FX=lost>=0?3300:600,record=wrongList[wrongList.length-1];
  /* Kandil söndükten sonra cevap modalda gösterilir; oyuncu Devam et ile ilerler. */
  clearTimeout(answerRevealTimer);
- answerRevealTimer=setTimeout(()=>showIlimAnswerReveal(record,()=>{if(lives<=0)gameOver();else advance(0)}),FX)}
+ answerRevealTimer=setTimeout(()=>showIlimAnswerReveal(record,()=>{if(lives<=0)gameOver();else window.ibJokerHint(function(){advance(0)})}),FX)}
 function watchJokerAd(k){
  if(adToday()>=AD_DAY_MAX){$('irNote').textContent='Bugünkü reklam hakkın doldu. Yarın tekrar dene ya da dirhem ile satın al.';return}
  pauseForLegacyModal();
@@ -13028,6 +13028,29 @@ function scan(){add(document.querySelector('#ilimRound .ir-question'),'ilim','#i
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
+<style id="ib-joker-hint-css">
+#ibJokerHint{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,9,27,.35)}
+#ibJokerHint .h{display:flex;align-items:center;gap:13px;max-width:340px;padding:15px 17px;border:2px solid #ffd36a;border-radius:18px;background:linear-gradient(160deg,#193b78,#07122c);color:#f2f7ff;font:800 15px/1.4 "Nunito",system-ui,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.6);animation:ibJh .25s ease-out}
+#ibJokerHint svg{flex:0 0 44px;width:44px;height:44px}
+#ibJokerHint b{display:block;color:#ffe184;font-size:16px}
+@keyframes ibJh{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#ibJokerHint .h{animation:none}}
+</style>
+<script id="ib-joker-hint-js">
+/* İlk yanlıştan sonra bir kez joker hatırlatması (İlim Puanı + Günlük ortak) */
+window.ibJokerHint=function(done){
+  var K='ibJokerHintSeenV1';
+  if(window.ibJokerHintSeen){done();return}
+  try{if(localStorage.getItem(K)){done();return}localStorage.setItem(K,'1')}catch(e){}
+  window.ibJokerHintSeen=true;
+  var el=document.createElement('div');el.id='ibJokerHint';el.setAttribute('role','status');
+  el.innerHTML='<div class="h"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#ffe184" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3v9M19 8l5-5 5 5"/><path d="M18 35c-3-2-6-5-6-9a12 12 0 0 1 24 0c0 4-3 7-6 9v4H18z" fill="rgba(255,225,132,.18)"/><path d="M19 45h10"/></svg><div><b>İpucu</b>Zorlandığında yukarıdaki haklarını kullanabilirsin.</div></div>';
+  var closed=false;function close(){if(closed)return;closed=true;clearTimeout(t);el.remove();done()}
+  var t=setTimeout(close,3500);
+  setTimeout(function(){el.onclick=close},600);
+  document.body.appendChild(el);
+};
+</script>
 </body>
 </html><style>
 /* Eski sürümden aktarılan Molla ve Cemaat joker tasarımı */
@@ -14085,8 +14108,8 @@ window.EXTRA_DAILY_QUESTIONS=(Array.isArray(window.EXTRA_DAILY_QUESTIONS)?window
   $('dpCfmYes').addEventListener('click',function(){var oi=pend;hideCfm();if(oi>=0)choose(oi)});
   $('dpCfmNo').addEventListener('click',hideCfm);
   $('dpCfm').addEventListener('click',function(e){if(e.target===this)hideCfm()});
-  $('dpFbBtn').addEventListener('click',function(){$('dpFb').classList.remove('on');if(lives<=0){gameOver();return}ask()});
-  $('dpAnswerContinue').addEventListener('click',function(){$('dpAnswerReveal').classList.remove('on');if(lives<=0){gameOver();return}ask()});
+  $('dpFbBtn').addEventListener('click',function(){$('dpFb').classList.remove('on');if(lives<=0){gameOver();return}window.ibJokerHint(function(){if($('dailyPlay').classList.contains('on'))ask()})});
+  $('dpAnswerContinue').addEventListener('click',function(){$('dpAnswerReveal').classList.remove('on');if(lives<=0){gameOver();return}window.ibJokerHint(function(){if($('dailyPlay').classList.contains('on'))ask()})});
   $('dpX').addEventListener('click',function(){
     clearInterval(tmr);pausedMs=Date.now()-t0;pauseCd();
     paintExit();setDirhemImgs();$('dpExit').classList.add('on')});

@@ -27199,7 +27199,10 @@ html body #onlineClassPage #ocBar{bottom:auto;max-height:calc(58% - 80px)}
 @media(prefers-reduced-motion:reduce){#ocBar .oc-p{transition:none}}
 /* sıralama kartı: sayfanın üstündeki boşlukta */
 html body #onlineClassPage #ocBar{top:max(8px,env(safe-area-inset-top))!important;left:52px!important;right:8px!important;width:auto!important;bottom:auto}
-#ocBar .oc-head{padding:0 0 2px;margin-bottom:2px;font-size:12px;line-height:16px}
+#ocBar .oc-track{position:relative}
+#ocBar .oc-head{position:absolute;top:4px;right:8px;z-index:3;padding:0;margin:0;border:0;font-size:12px;line-height:20px}
+#ocBar .oc-list{min-height:20px}
+#ocBar .oc-p[style*="left: 50%"]{max-width:calc(50% - 40px)}
 #ocBar .oc-p{width:max-content;max-width:50%;height:20px;grid-template-columns:15px minmax(0,max-content) max-content;justify-content:start;column-gap:4px;padding:0 7px 0 3px;border-radius:6px}
 #ocBar .oc-p i{grid-row:auto;width:15px;height:15px;font-size:9px}
 #ocBar .oc-p b{font-size:11px}

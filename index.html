@@ -1405,7 +1405,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
     r.ix=ix;
     r.e.className='oc-p'+(ix<3?' oc-r'+(ix+1):'')+(u&&u===NET.uid?' me':'')+k+(r.move||'');
     r.e.style.left=ix<per?'0':'50%';r.e.style.transform='translate(0,'+((ix%per)*RH)+'px)';
-    r.n.textContent=ix+1;r.nm.textContent=p.name||'Oyuncu';var ci=document.getElementById('dirhemIc');r.pt.textContent=p.points||0;if(ci){var im=document.createElement('img');im.src=ci.src;im.alt='dirhem';im.style.cssText='width:14px;height:14px;margin-left:3px;vertical-align:-2px;object-fit:contain';r.pt.appendChild(im)}
+    r.n.textContent=ix+1;r.nm.textContent=p.name||'Oyuncu';r.pt.textContent='';
     [['oc-y',(p.y||0)+'✗'],['oc-c',(p.c||0)+'✓']].forEach(function(x){var em=document.createElement('em');em.className=x[0];em.textContent=x[1];r.pt.appendChild(em)});
    });
    Object.keys(rows).forEach(function(key){if(!seen[key]){rows[key].e.remove();delete rows[key]}});
@@ -11756,6 +11756,27 @@ html body #ocLoading#ocLoading{background:rgba(8,5,24,.97)!important}
 @keyframes oclFloat{50%{transform:translateY(-6px) rotate(-4deg)}}
 @media(prefers-reduced-motion:reduce){#ocLoading .ocl-load i,#ocLoading .ocl-hero svg{animation:none}}
 </style>
+<style>
+#ocMyWallet{position:absolute;z-index:30;top:max(8px,env(safe-area-inset-top));right:8px;display:flex;align-items:center;gap:5px;height:32px;box-sizing:border-box;padding:0 10px 0 5px;border:1.5px solid #f3d58a;border-radius:99px;background:rgba(9,22,52,.94);color:#ffe17a;font:900 14px/1 Nunito,system-ui,sans-serif;pointer-events:none}
+#ocMyWallet img{width:22px;height:22px;object-fit:contain}
+</style>
+<script>
+/* Kendi dirhem bakiyesi: yalnızca bu cihazda görünür */
+(function(){
+  var page=document.getElementById('onlineClassPage');if(!page)return;
+  var chip=document.createElement('div');chip.id='ocMyWallet';chip.setAttribute('aria-label','Dirhem bakiyen');
+  var im=document.createElement('img');im.alt='';var v=document.createElement('b');chip.appendChild(im);chip.appendChild(v);page.appendChild(chip);
+  function paint(){
+    if(!page.classList.contains('open'))return;
+    var ic=document.getElementById('dirhemIc');if(ic&&im.src!==ic.src)im.src=ic.src;
+    var n=0;try{n=Math.max(0,parseInt(localStorage.getItem('islamQuizWalletV1')||'0',10)||0)}catch(e){}
+    v.textContent=n.toLocaleString('tr-TR');
+    var bar=document.getElementById('ocBar');if(bar)bar.style.setProperty('right',(chip.offsetWidth+14)+'px','important');
+  }
+  setInterval(paint,400);
+  new MutationObserver(paint).observe(page,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 <script id="online-class-page-v2-js">
 (function(){
   var btn=document.getElementById('onlineClassBtn');

@@ -22,6 +22,8 @@
 })();
 </script>
 <meta charset="utf-8">
+<style id="home-final-gate">html:not(.home-final) #nhHome{opacity:0!important;pointer-events:none!important}</style>
+<script>document.addEventListener('DOMContentLoaded',function(){document.documentElement.classList.add('home-final')});</script>
 <style id="boot-splash-css">
 /* Açılışta parça parça görünmesin: sayfa hazır olana kadar giriş ekranının görseli perde olarak gösterilir */
 html:not(.ib-ready){background:#0a1030!important}
@@ -35,7 +37,7 @@ html.restore-saved-account:not(.ib-ready)::before{background:linear-gradient(180
 function go(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.add('ib-ready')})})}
 function ready(){var f=(d.fonts&&d.fonts.ready)?d.fonts.ready:Promise.resolve();Promise.race([f,new Promise(function(r){setTimeout(r,1500)})]).then(go,go)}
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',ready);else ready();
-setTimeout(function(){done=false;go()},10000);
+setTimeout(function w(){if(d.readyState==='loading')return setTimeout(w,500);done=false;go()},10000);
 })();
 </script>
 <script id="saved-account-first-paint">
@@ -13176,6 +13178,99 @@ html body #friendsManageModal#friendsManageModal#friendsManageModal #friendsMana
 <style id="online-hide-scores">
 html body #dMe,html body #dOp,html body #famScene .fs-sc,html body .wsc .ws-s,html body .lsc .ls-s,html body .dsc span b,html body .fgr-ws,html body .fgr-r>b{display:none!important}
 </style>
+<style>
+#srOv{position:fixed;inset:0;z-index:2147483000;display:none;justify-content:center;overflow-y:auto;background:radial-gradient(80% 40% at 50% 0%,rgba(139,92,246,.55),transparent 70%),linear-gradient(#2a0f7a,#140652 55%,#0a0330);color:#f6f3ea;font-family:"Nunito",system-ui,sans-serif}
+#srOv.on{display:flex}
+#srOv .w{width:100%;max-width:440px;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#srOv button{font-family:inherit;cursor:pointer;color:inherit}
+#srOv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#srOv .top{display:flex;align-items:center;justify-content:space-between;color:#f0dc9e;font-size:20px;font-weight:900}
+#srOv .x{background:none;border:0;padding:8px}
+#srOv .t{min-width:52px;height:52px;border-radius:50%;border:4px solid #c9ab5e;display:grid;place-items:center;box-sizing:border-box}
+#srOv .q{flex:1;display:grid;place-items:center;text-align:center;font-size:23px;font-weight:800;line-height:1.3;min-height:90px}
+#srOv .it{display:flex;align-items:center;gap:14px;text-align:left;font-size:17px;font-weight:800;padding:11px 14px;border-radius:18px;border:2px solid rgba(201,171,94,.45);background:#22146b;box-shadow:0 5px 0 #0c0541}
+#srOv .it i{flex:none;width:36px;height:36px;border-radius:12px;background:#3d2a9e;display:grid;place-items:center;font-style:normal}
+#srOv .it.sel{border-color:#f0dc9e}#srOv .it.sel i{background:#c9ab5e;color:#22146b}
+#srOv .it.ok{border-color:#5ce1cd;background:#3d2a9e}#srOv .it.no{border-color:#ff4d6a}
+#srOv .bar{display:flex;gap:10px}
+#srOv .b{flex:1;height:52px;border:0;border-radius:999px;font-weight:900;font-size:17px;background:linear-gradient(#6a52d9,#3d2a9e);box-shadow:0 5px 0 #170a5c}
+#srOv .b.g{background:linear-gradient(#f0dc9e,#c9ab5e);color:#2a1f05;box-shadow:0 5px 0 #6b5720}
+#srOv .b:disabled{opacity:.45}
+#srOv button{transition:transform .1s,filter .1s;position:relative;overflow:hidden}
+#srOv button:active:not(:disabled){transform:translateY(4px) scale(.96);filter:brightness(1.3)}
+#srOv .rp{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:rgba(255,240,184,.6);pointer-events:none;animation:srrp .45s ease-out forwards}
+@keyframes srrp{to{transform:scale(14);opacity:0}}
+#srOv .row{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#f0dc9e}
+#srOv .wal{position:relative;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 6px;border-radius:999px;border:2px solid #c9ab5e;background:#22146b}
+#srOv .dh{width:28px;height:28px;object-fit:contain;border-radius:50%;background:#c9ab5e;display:inline-block}
+#srOv img.dh{background:none}
+#srOv .wal em{position:absolute;right:0;top:34px;font-style:normal;font-size:20px;color:#5ce1cd;animation:srup 1.1s ease-out forwards}
+@keyframes srup{to{transform:translateY(-14px);opacity:0}}
+#srOv .fly{position:fixed;z-index:5;pointer-events:none}
+#srOv .hd{color:#f0dc9e;font-weight:900;font-size:17px}
+#srOv .hero{display:block;margin:0 auto 12px;width:64px;height:64px;color:#f0dc9e;stroke-width:1.6}
+#srOv .it .gr{margin-left:auto;color:#c9ab5e}
+@media(prefers-reduced-motion:reduce){#srOv .rp{display:none}}
+</style>
+<button type="button" id="srBtn" style="display:none" aria-hidden="true" tabindex="-1"></button>
+<div id="srOv" role="dialog" aria-label="Sıraya Diz"><div class="w"></div></div>
+<script id="siraya-diz">
+(function(){
+var S=[['Bu hicrî ayları yıl içindeki sırasına diz.','Muharrem|Recep|Ramazan|Zilhicce'],
+['Bu peygamberleri geliş sırasına diz.','Hz. Âdem|Hz. Nûh|Hz. İbrâhim|Hz. Mûsâ'],
+['Bu peygamberleri geliş sırasına diz.','Hz. İbrâhim|Hz. Yûsuf|Hz. Mûsâ|Hz. Îsâ'],
+['Dört halifeyi halifelik sırasına diz.','Hz. Ebû Bekir|Hz. Ömer|Hz. Osman|Hz. Ali'],
+['Namaz vakitlerini gün içindeki sırasına diz.','Öğle|İkindi|Akşam|Yatsı'],
+['Bu sûreleri Mushaf’taki sırasına diz.','Fâtiha|Bakara|Yâsîn|Nâs'],
+['Bu olayları oluş sırasına diz.','Peygamberimizin doğumu|İlk vahiy|Hicret|Mekke’nin fethi'],
+['Bu gazveleri oluş sırasına diz.','Bedir|Uhud|Hendek|Huneyn'],
+['Abdestin farzlarını sırasına diz.','Yüzü yıkamak|Kolları yıkamak|Başı meshetmek|Ayakları yıkamak'],
+['Namazın bu rükünlerini sırasına diz.','Kıyam|Kıraat|Rükû|Secde'],
+['Bu ayları sırasına diz.','Recep|Şaban|Ramazan|Şevval'],
+['Haccın bu aşamalarını sırasına diz.','İhrama girmek|Arafat vakfesi|Müzdelife vakfesi|Ziyaret tavafı']];
+var ov=document.getElementById('srOv'),w=ov.firstChild,list,n,score,ans,pick,sec,tm,done;
+function svg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'}
+var IC={moon:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z',book:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',mosque:'M3 21h18M5 21v-7h14v7M7 14c0-4 5-4 5-8 0 4 5 4 5 8M10 21v-3a2 2 0 0 1 4 0v3',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',tap:'M22 14a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15V4a2 2 0 0 1 4 0v6-1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 3 1.7z',grip:'M5 8h14M5 12h14M5 16h14',ok:'M5 13l4 4L19 7',no:'M6 6l12 12M18 6L6 18',cup:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 21h8'};
+function ic(k){return svg(IC[k])}
+function hero(q){return ic(/sûre|ayları/.test(q)?(/sûre/.test(q)?'book':'moon'):/Namaz|Abdest|Hacc/.test(q)?'mosque':'star').replace('<svg ','<svg class="hero" ')}
+var ac;
+function beep(f,d){try{if(localStorage.getItem('islamibilgi_snd')==='0')return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+d);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function bal(){try{return parseInt(localStorage.getItem('islamQuizWalletV1')||'0',10)||0}catch(e){return 0}}
+function coin(){var c=document.getElementById('homeWalletDirhem'),src=c&&c.getAttribute('src');return src?'<img class="dh" alt="Dirhem" src="'+src+'">':'<span class="dh"></span>'}
+function play(f,fb){try{if(localStorage.getItem('islamibilgi_snd')==='0')return;var u=new Audio(f),p=u.play();if(p&&p.catch)p.catch(fb||function(){})}catch(e){}}
+function reward(){
+ var old=bal(),now=old+10;try{localStorage.setItem('islamQuizWalletV1',String(now))}catch(e){return}
+ var h=document.getElementById('homeWalletValue');if(h)h.textContent=now;
+ var t=w.querySelector('.wal'),from=w.querySelector('.bar').getBoundingClientRect(),to=t.getBoundingClientRect();
+ function land(){t.querySelector('b').textContent=now;var x=document.createElement('em');x.textContent='+10';t.appendChild(x);play('dirhem.mp3');setTimeout(function(){x.remove()},1100)}
+ if(!ov.animate){land();return}
+ var x0=from.left+from.width/2,y0=from.top,dx=to.left+14-x0,dy=to.top+14-y0;
+ for(var k=0;k<5;k++){(function(k){var f=document.createElement('span');f.className='fly';f.innerHTML=coin();f.style.left=(x0-14)+'px';f.style.top=(y0-14)+'px';ov.appendChild(f);
+  f.animate([{transform:'translate(0,0) scale(1.5)'},{transform:'translate('+(dx*.3+(k-2)*30)+'px,'+(dy*.4)+'px) scale(1.3)'},{transform:'translate('+dx+'px,'+dy+'px) scale(.9)'}],{duration:750,delay:k*80,easing:'ease-in',fill:'both'}).onfinish=function(){f.remove();if(k===0)land()}})(k)}}
+function mix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
+function close(){clearInterval(tm);ov.classList.remove('on')}
+function top(t){return '<div class="top"><button type="button" class="x" data-a="x" aria-label="Geri">'+svg('M15 5l-7 7 7 7')+'</button><span>Sıraya Diz</span><span class="t">'+t+'</span></div>'}
+function start(){list=mix(S).slice(0,10);n=0;score=0;ov.classList.add('on');ask()}
+function ask(){
+ clearInterval(tm);done=false;pick=[];sec=45;ans=list[n][1].split('|');
+ var o=mix(ans);if(o.join()===ans.join())o.reverse();
+ w.innerHTML=top(sec)+'<div class="row"><span>'+ic('book')+' '+(n+1)+' / '+list.length+'</span><span class="wal">'+coin()+'<b>'+bal()+'</b></span></div><div class="q"><div>'+hero(list[n][0])+list[n][0]+'</div></div><div>'+ic('tap')+' Öğelere doğru sırayla dokun.</div>'+o.map(function(x){return '<button type="button" class="it" data-v="'+x+'"><i></i>'+x+'<span class="gr">'+ic('grip')+'</span></button>'}).join('')+'<div class="bar"><button type="button" class="b" data-a="r">'+svg('M4 12a8 8 0 1 0 3-6M4 4v5h5')+' Sıfırla</button></div>';
+ tm=setInterval(function(){sec--;w.querySelector('.t').textContent=sec;if(sec<=0)check()},1000)}
+function paint(){[].forEach.call(w.querySelectorAll('.it'),function(b){var i=pick.indexOf(b.dataset.v);b.classList.toggle('sel',i>=0);b.firstChild.textContent=i<0?'':i+1});if(pick.length===ans.length)check()}
+function check(){
+ clearInterval(tm);done=true;var good=pick.join()===ans.join();if(good)score++;setTimeout(function(){beep(good?880:220,.35)},150);
+ var box=w.querySelector('.bar'),hd=document.createElement('div');hd.className='hd';hd.innerHTML=ic(good?'ok':'no')+(good?' Doğru! Doğru sıra:':' Yanlış. Doğru sıra:');w.insertBefore(hd,w.querySelector('.it'));
+ ans.forEach(function(v,i){var b=w.querySelector('.it[data-v="'+v+'"]');b.className='it '+(pick[i]===v?'ok':'no');b.firstChild.textContent=i+1;b.querySelector('.gr').innerHTML=ic(pick[i]===v?'ok':'no');w.insertBefore(b,box)});
+ box.innerHTML='<button type="button" class="b g" data-a="n">Devam '+svg('M5 12h14M13 6l6 6-6 6')+'</button>';if(good)reward()}
+function end(){w.innerHTML=top(score)+'<div class="q"><div>'+ic('cup').replace('<svg ','<svg class="hero" ')+list.length+' sorudan '+score+' tanesini doğru dizdin.</div></div><div class="bar"><button type="button" class="b" data-a="x">'+ic('no')+' Çık</button><button type="button" class="b g" data-a="a">'+ic('clock')+' Tekrar oyna</button></div>'}
+document.getElementById('srBtn').addEventListener('click',start);
+ov.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('button');if(!b)return;var a=b.dataset.a,v=b.dataset.v;if(b.disabled)return;if(v&&!done)play('tiklamak.mp3',function(){beep(660,.09)});else beep(520,.09);if(navigator.vibrate)navigator.vibrate(15);
+ var r=b.getBoundingClientRect(),p=document.createElement('span');p.className='rp';p.style.left=(e.clientX-r.left)+'px';p.style.top=(e.clientY-r.top)+'px';b.appendChild(p);setTimeout(function(){p.remove()},500);
+ if(a==='x')close();else if(a==='a')start();else if(a==='n'){if(++n<list.length)ask();else end()}
+ else if(done)return;else if(a==='r'){pick=[];paint()}
+ else if(v){var i=pick.indexOf(v);if(i<0)pick.push(v);else pick.splice(i,1);paint()}})
+})();
+</script>
 </body>
 </html><style>
 /* Eski sürümden aktarılan Molla ve Cemaat joker tasarımı */
@@ -19702,6 +19797,8 @@ function build(){
  // GİZLİ (açmak için baştaki // silinir): l.appendChild(item('dua','Dualar ve Sureler',function(){return 'Namazda okunan dualar ve anlamları'},'255,160,120','#duaStart'));
   l.appendChild(item('ulke','Ülkeni Ne Kadar Tanıyorsun?',function(){return 'Türkiye hakkında bilgini test et'},'255,110,130','#ulkeBtn'));
   l.appendChild(item('osm','Osmanlı Tarihi',function(){return 'Kuruluştan yıkılışa bilgini test et'},'255,190,80','#osmBtn'));
+ ART.sira='<rect x="4" y="4" width="56" height="56" rx="14" fill="#0b4d33"/><g stroke="#f0dc9e" stroke-width="5" stroke-linecap="round" fill="none"><path d="M28 19h22M28 32h22M28 45h22"/></g><g fill="#3dffa0"><circle cx="16" cy="19" r="4.5"/><circle cx="16" cy="32" r="4.5"/><circle cx="16" cy="45" r="4.5"/></g>';
+ l.appendChild(item('sira','Sıraya Diz',function(){return 'Öğeleri doğru sıraya diz'},'61,255,160','#srBtn'));
  l.appendChild(item('kainat','Kainatın Sırları',function(){return 'Göklerin ve yerin sırlarını keşfet'},'150,140,255','#kainatStart'));
  /* sadece X ile kapanır */
  sheet.querySelector('.hcm-x').addEventListener('click',function(e){e.stopPropagation();stopWatch();close()});

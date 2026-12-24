@@ -1405,7 +1405,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
     r.ix=ix;
     r.e.className='oc-p'+(ix<3?' oc-r'+(ix+1):'')+(u&&u===NET.uid?' me':'')+k+(r.move||'');
     r.e.style.transform='translate('+(ix<per?0:100)+'%,'+((ix%per)*RH)+'px)';
-    r.n.textContent=ix+1;r.nm.textContent=p.name||'Oyuncu';r.pt.textContent=(p.points||0)+' dirhem';
+    r.n.textContent=ix+1;r.nm.textContent=p.name||'Oyuncu';var ci=document.getElementById('dirhemIc');r.pt.textContent=p.points||0;if(ci){var im=document.createElement('img');im.src=ci.src;im.alt='dirhem';im.style.cssText='width:14px;height:14px;margin-left:3px;vertical-align:-2px;object-fit:contain';r.pt.appendChild(im)}
    });
    Object.keys(rows).forEach(function(key){if(!seen[key]){rows[key].e.remove();delete rows[key]}});
    list.style.height=(Math.min(L.length,per)*RH)+'px';
@@ -1415,7 +1415,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
    var l=Object.keys(NET.pl).map(function(u){
     var p=NET.pl[u]||{},pts=p.p||0;
     /* Sonuç açıklanır açıklanmaz herkeste sıralama anında değişsin: puan henüz yazılmadıysa beklenen puanı göster */
-    if(st.phase==='result'&&st.res&&st.res.u===u&&p.lq!==st.qn)pts=st.res.ok?pts+5:pts;
+    if(st.phase==='result'&&st.res&&st.res.u===u&&p.lq!==st.qn)pts=st.res.ok?pts+10:Math.max(0,pts-5);
     return{uid:u,name:p.n,points:pts};
    });
    window.onlineClassSetPlayers(l);
@@ -1569,25 +1569,25 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
  function scoreMe(st){
   var p=myP(),r=st.res;if(!p||!r||r.u!==NET.uid||p.lq===st.qn||NET.paid===st.qn)return;
   NET.paid=st.qn;
-  if(r.ok)payDirhem(5);
+  payDirhem(r.ok?10:-5);
   var b=RP+'players/'+NET.uid+'/';
   function put(score){var o={};o[b+'p']=score;o[b+'w']=r.ok?0:(p.w||0)+1;o[b+'lq']=st.qn;return NET.D.update(NET.D.ref(NET.db),o)}
   /* p = sınıfta kazanılan dirhem. Veritabanı kuralı eski puanlamayı şart koşarsa oyun takılmasın diye eskisi yazılır */
-  put((p.p||0)+(r.ok?5:0)).catch(function(){return put(r.ok?(p.p||0)+10:Math.max(0,(p.p||0)-5))}).catch(function(e){console.warn('score',e)});
+  put(Math.max(0,(p.p||0)+(r.ok?10:-5))).catch(function(){return put(r.ok?(p.p||0)+10:Math.max(0,(p.p||0)-5))}).catch(function(e){console.warn('score',e)});
  }
  function payDirhem(n){
   try{
-   var v=(parseInt(localStorage.getItem('islamQuizWalletV1')||'0',10)||0)+n;
+   var v=Math.max(0,(parseInt(localStorage.getItem('islamQuizWalletV1')||'0',10)||0)+n);
    localStorage.setItem('islamQuizWalletV1',String(v)); /* sunucudaki cüzdana da işlenir */
    var el=document.getElementById('homeWalletValue');if(el)el.textContent=String(v);
-   if(typeof playDirhemSound==='function')setTimeout(playDirhemSound,1800);
+   if(n>0&&typeof playDirhemSound==='function')setTimeout(playDirhemSound,1800);
   }catch(e){console.warn('dirhem',e)}
  }
  /* Sesli tebrik / teselli: koddaki IB_SES listesinden rastgele biri, odadaki herkes duyar */
  function classVoice(st){
   var r=st.res,S=window.IB_SES||{},L=(r.ok?S.dogru:S.yanlis)||[];if(!L.length)return;
   var it=L[Math.floor(Math.random()*L.length)],who=String((NET.pl[r.u]||{}).n||'Oyuncu').replace(/[<>&]/g,'');
-  NET.msg={qn:st.qn,h:'<b>'+it.t+'</b> '+who+(r.ok?' +5 dirhem':'')};
+  var ci=document.getElementById('dirhemIc');NET.msg={qn:st.qn,h:'<b>'+it.t+'</b> '+who+(r.ok?' +10':' -5')+(ci?' <img src="'+ci.src+'" alt="dirhem" style="width:16px;height:16px;vertical-align:-2px;object-fit:contain">':'')};
   try{if(typeof SND!=='undefined'&&!SND)return;
    var fail=function(){if(r.ok){if(typeof playCorrectSound==='function')playCorrectSound()}else if(typeof playWrongSound==='function')playWrongSound()};
    var au=new Audio(it.f),pr=au.play();if(pr&&pr.catch)pr.catch(fail);
@@ -11723,7 +11723,7 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 </style>
 
 <style id="oc-loading-modal-css">
-#ocLoading{position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(8,5,24,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Nunito,system-ui,sans-serif}
+#ocLoading{position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;overflow:auto;background:rgba(8,5,24,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Nunito,system-ui,sans-serif}
 #ocLoading.show{display:flex}
 #ocLoading .ocl-card{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:210px;max-width:84vw;padding:24px 26px 22px;border-radius:20px;border:1.5px solid #f3d58a;background:linear-gradient(160deg,#2f2366,#120e34);box-shadow:0 0 0 2px #171039,0 12px 34px rgba(0,0,0,.55),0 0 22px rgba(255,211,120,.35);color:#fff4c9;text-align:center}
 #ocLoading .ocl-spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(243,213,138,.25);border-top-color:#f3d58a;animation:oclSpin .8s linear infinite;will-change:transform}
@@ -11731,6 +11731,22 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 #ocLoading .ocl-s{font-weight:700;font-size:13px;line-height:1.3;color:#d9cdf5}
 @keyframes oclSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#ocLoading .ocl-spin{animation-duration:2.4s}}
+#ocLoading .ocl-card{width:min(88vw,340px);box-sizing:border-box;gap:12px}
+#ocLoading .ocl-hero svg{width:74px;height:74px;display:block;animation:oclFloat 1.6s ease-in-out infinite}
+#ocLoading .ocl-t{font-size:23px;color:#ffd966;text-shadow:0 3px 0 #6b3f00}
+#ocLoading .ocl-row{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px;border-radius:14px;text-align:left;font-weight:800;font-size:14px;line-height:1.35;background:rgba(34,197,94,.16);border:1.5px solid #4ade80}
+#ocLoading .ocl-row.no{background:rgba(239,68,68,.16);border-color:#f87171}
+#ocLoading .ocl-row svg{width:38px;height:38px;flex:none}
+#ocLoading .ocl-row b{color:#ffe17a}
+#ocLoading .ocl-load{display:flex;gap:1px;font-weight:1000;font-size:21px;margin-top:4px}
+#ocLoading .ocl-load i{font-style:normal;color:#fff;text-shadow:0 3px 0 #7c3aed;animation:oclHop .9s ease-in-out infinite}
+#ocLoading .ocl-bar{width:100%;height:18px;box-sizing:border-box;padding:2px;border-radius:99px;border:2px solid #f3d58a;background:#0b0824;overflow:hidden}
+#ocLoading .ocl-bar u{display:block;height:100%;width:0;border-radius:99px;background:repeating-linear-gradient(45deg,#facc15 0 8px,#fb923c 8px 16px)}
+#ocLoading .ocl-pc{font-weight:900;font-size:13px;color:#ffe9a8;margin-top:-6px}
+html body #ocLoading#ocLoading{background:rgba(8,5,24,.82)!important;-webkit-backdrop-filter:blur(22px)!important;backdrop-filter:blur(22px)!important}
+@keyframes oclHop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+@keyframes oclFloat{50%{transform:translateY(-6px) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){#ocLoading .ocl-load i,#ocLoading .ocl-hero svg{animation:none}}
 </style>
 <script id="online-class-page-v2-js">
 (function(){
@@ -11747,11 +11763,17 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
     loader.id='ocLoading';
     loader.setAttribute('role','status');
     loader.setAttribute('aria-live','polite');
-    loader.innerHTML='<div class="ocl-card"><div class="ocl-spin" aria-hidden="true"></div><div class="ocl-t">Sınıf yükleniyor</div><div class="ocl-s">Lütfen bekleyiniz...</div></div>';
+    loader.innerHTML='<div class="ocl-card"><div class="ocl-hero"><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M46 36c8 3 10 10 8 17l-9-2c1-5 0-9-4-12z" fill="#e8e4d8" stroke="#b9b09a" stroke-width="1.5" stroke-linejoin="round"/><path d="M21 17C22 3 42 3 43 17z" fill="#15803d" stroke="#86efac" stroke-width="1.5"/><path d="M8 38C3 22 15 11 32 11s29 11 24 27c-6 10-42 10-48 0z" fill="#fffdf5" stroke="#b9b09a" stroke-width="2"/><path d="M9 27c14 1 27-5 35-13M7 35c18 2 36-6 46-17M15 42c16 0 31-6 42-15M20 14c8 8 20 15 36 20" fill="none" stroke="#c9c1aa" stroke-width="2" stroke-linecap="round"/><path d="M9 39c9 7 37 7 46 0l-1 5c-9 7-35 7-44 0z" fill="#e8e4d8" stroke="#b9b09a" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div class="ocl-t">ONLİNE SINIF</div><div class="ocl-row ok"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#22c55e" stroke="#bbf7d0" stroke-width="3"/><path d="M14 25l7 7 14-15" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Her doğru cevap için hesabınıza <b>10 dirhem</b> eklenir.</span></div><div class="ocl-row no"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#ef4444" stroke="#fecaca" stroke-width="3"/><path d="M16 16l16 16M32 16L16 32" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg><span>Her yanlış cevabınızda hesabınızdan <b>5 dirhem</b> düşer.</span></div><div class="ocl-load" aria-label="Yükleniyor"><i style="animation-delay:0.00s">Y</i><i style="animation-delay:0.08s">Ü</i><i style="animation-delay:0.16s">K</i><i style="animation-delay:0.24s">L</i><i style="animation-delay:0.32s">E</i><i style="animation-delay:0.40s">N</i><i style="animation-delay:0.48s">İ</i><i style="animation-delay:0.56s">Y</i><i style="animation-delay:0.64s">O</i><i style="animation-delay:0.72s">R</i></div><div class="ocl-bar"><u></u></div><div class="ocl-pc">%0</div></div>';
     document.body.appendChild(loader);
     return loader;
   }
-  function showLoader(){ensureLoader().classList.add('show');}
+  var barTimer=null,LOAD_MS=3500;
+  function showLoader(){
+    var el=ensureLoader(),u=el.querySelector('.ocl-bar u'),pc=el.querySelector('.ocl-pc'),s0=Date.now();
+    el.classList.add('show');clearInterval(barTimer);
+    function tick(){var p=Math.min(100,Math.round((Date.now()-s0)/LOAD_MS*100));u.style.width=p+'%';pc.textContent='%'+p;if(p>=100)clearInterval(barTimer)}
+    tick();barTimer=setInterval(tick,50);
+  }
   function hideLoader(){if(loader)loader.classList.remove('show');}
   function raf2(fn){requestAnimationFrame(function(){requestAnimationFrame(fn);});}
 
@@ -11794,17 +11816,17 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
     loading=true;
     showLoader();
     /* Ne olursa olsun pencere sonsuza kadar açık kalmasın */
-    failTimer=setTimeout(function(){if(loading){if(!opened)reallyOpen();finishLoading();}},9000);
+    failTimer=setTimeout(function(){if(loading){finishLoading();if(!opened)reallyOpen();}},9000);
     var t0=Date.now();
     /* Önce yükleniyor penceresi ekrana çizilsin */
     raf2(function(){
       warmBg().then(function(){
-        var wait=Math.max(0,500-(Date.now()-t0));
+        /* Önce modal dolup kapanır, sınıf ondan SONRA açılır */
         setTimeout(function(){
-          /* Sınıf, yükleniyor penceresinin ARKASINDA açılır ve hazır olunca pencere kalkar */
+          if(!loading)return;
+          finishLoading();
           reallyOpen();
-          raf2(function(){setTimeout(finishLoading,350);});
-        },wait);
+        },Math.max(0,LOAD_MS+200-(Date.now()-t0)));
       });
     });
   }
@@ -13029,8 +13051,8 @@ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 </script>
 <style id="ib-joker-hint-css">
 #ibJokerHint{position:fixed;inset:0;z-index:2147483646;touch-action:none;cursor:pointer;font-family:"Nunito",system-ui,sans-serif;animation:ibJh .3s ease-out}
-#ibJokerHint .blur{position:absolute;background:rgba(3,9,27,.62);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-#ibJokerHint .ring{position:absolute;border:3px solid #ffd36a;border-radius:16px;box-shadow:0 0 18px 3px rgba(255,211,106,.75),inset 0 0 12px rgba(255,211,106,.35)}
+#ibJokerHint .blur{position:absolute;background:#000}
+#ibJokerHint .ring{position:absolute;border:3px solid #ffd36a;border-radius:16px;box-shadow:0 0 18px 3px rgba(255,211,106,.75),0 0 0 14px #000,inset 0 0 12px rgba(255,211,106,.35)}
 #ibJokerHint .card{position:absolute;left:50%;transform:translateX(-50%);width:min(88%,330px);box-sizing:border-box;padding:16px 16px 14px;text-align:center;color:#e6efff;border:2px solid #ffd36a;border-radius:20px;background:linear-gradient(165deg,#1d4389,#07122c);box-shadow:0 18px 44px rgba(0,0,0,.6)}
 #ibJokerHint .card svg{width:34px;height:34px;display:block;margin:0 auto 6px}
 #ibJokerHint h4{margin:0 0 5px;color:#ffe184;font-size:19px;font-weight:900}

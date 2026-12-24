@@ -1404,7 +1404,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
     if(up||down){clearTimeout(r.t);r.move=up?' up':' down';r.t=setTimeout(function(){r.move='';r.e.classList.remove('up','down')},1300)}
     r.ix=ix;
     r.e.className='oc-p'+(ix<3?' oc-r'+(ix+1):'')+(u&&u===NET.uid?' me':'')+k+(r.move||'');
-    r.e.style.transform='translate('+(ix<per?0:100)+'%,'+((ix%per)*RH)+'px)';
+    r.e.style.left=ix<per?'0':'50%';r.e.style.transform='translate(0,'+((ix%per)*RH)+'px)';
     r.n.textContent=ix+1;r.nm.textContent=p.name||'Oyuncu';var ci=document.getElementById('dirhemIc');r.pt.textContent=p.points||0;if(ci){var im=document.createElement('img');im.src=ci.src;im.alt='dirhem';im.style.cssText='width:14px;height:14px;margin-left:3px;vertical-align:-2px;object-fit:contain';r.pt.appendChild(im)}
    });
    Object.keys(rows).forEach(function(key){if(!seen[key]){rows[key].e.remove();delete rows[key]}});
@@ -1415,7 +1415,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
    var l=Object.keys(NET.pl).map(function(u){
     var p=NET.pl[u]||{},pts=p.p||0;
     /* Sonuç açıklanır açıklanmaz herkeste sıralama anında değişsin: puan henüz yazılmadıysa beklenen puanı göster */
-    if(st.phase==='result'&&st.res&&st.res.u===u&&p.lq!==st.qn)pts=st.res.ok?pts+10:Math.max(0,pts-5);
+    if(st.phase==='result'&&st.res&&st.res.u===u&&p.lq!==st.qn&&p.jq!==st.qn)pts=st.res.ok?pts+10:Math.max(0,pts-5);
     return{uid:u,name:p.n,points:pts};
    });
    window.onlineClassSetPlayers(l);
@@ -1567,7 +1567,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
   D.update(D.ref(NET.db),o).catch(function(e){console.warn('bq',e)});
  }
  function scoreMe(st){
-  var p=myP(),r=st.res;if(!p||!r||r.u!==NET.uid||p.lq===st.qn||NET.paid===st.qn)return;
+  var p=myP(),r=st.res;if(!p||!r||r.u!==NET.uid||NET.mine!==st.qn||p.lq===st.qn||NET.paid===st.qn)return;
   NET.paid=st.qn;
   payDirhem(r.ok?10:-5);
   var b=RP+'players/'+NET.uid+'/';
@@ -1598,7 +1598,9 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
   var key=ph+':'+st.qn;
   if(key!==NET.rk){
    NET.rk=key;clearInterval(NET.ci);cd.classList.remove('show','timer','urgent');board.classList.remove('answering');
-   if(ph==='count'){hideQuestion();if(flash)flash.className='';phase='count';countTo(st.end);blockCheck()}
+   var me=myP(),old=(st.end&&sNow()>st.end+1500)||(ph==='result'&&me&&me.jq===st.qn);
+   if(old){hideQuestion();phase='idle'}
+   else if(ph==='count'){hideQuestion();if(flash)flash.className='';phase='count';countTo(st.end);blockCheck()}
    else if(ph==='open'){var q=qBy(st.qi);if(q){showQ(q);phase='open'}}
    else if(ph==='ans'){if(!cur){var q2=qBy(st.qi);if(q2)showQ(q2)}var mine=st.claim&&st.claim.u===NET.uid;phase=mine?'answering':'watch';if(mine)board.classList.add('answering');countTo(st.end,true)}
    else if(ph==='result'){
@@ -1610,7 +1612,7 @@ html body #hcHome .hc-nav .hc-rw-ilim.done .hc-rw-ic svg{animation:none}
   updBtn();applySeats();
  }
  function claim(){
-  if(phase!=='open'||!canClaim())return;ansBtn.classList.remove('show');
+  if(phase!=='open'||!canClaim())return;ansBtn.classList.remove('show');NET.mine=NET.st.qn;
   var D=NET.D;D.runTransaction(D.ref(NET.db,RP+'state/claim'),function(c){return c===null?{u:NET.uid,q:NET.st.qn}:undefined}).catch(function(e){console.warn('claim',e)});
  }
  function answer(i){
@@ -11741,9 +11743,11 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 #ocLoading .ocl-load{display:flex;gap:1px;font-weight:1000;font-size:21px;margin-top:4px}
 #ocLoading .ocl-load i{font-style:normal;color:#fff;text-shadow:0 3px 0 #7c3aed;animation:oclHop .9s ease-in-out infinite}
 #ocLoading .ocl-bar{width:100%;height:18px;box-sizing:border-box;padding:2px;border-radius:99px;border:2px solid #f3d58a;background:#0b0824;overflow:hidden}
-#ocLoading .ocl-bar u{display:block;height:100%;width:0;border-radius:99px;background:repeating-linear-gradient(45deg,#facc15 0 8px,#fb923c 8px 16px)}
+#ocLoading .ocl-bar u{display:block;height:100%;width:100%;border-radius:99px;background:repeating-linear-gradient(45deg,#facc15 0 8px,#fb923c 8px 16px);transform:translateX(-100%);will-change:transform}
+#ocLoading.show .ocl-bar u{animation:oclFill 3.5s linear forwards}
+@keyframes oclFill{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 #ocLoading .ocl-pc{font-weight:900;font-size:13px;color:#ffe9a8;margin-top:-6px}
-html body #ocLoading#ocLoading{background:rgba(8,5,24,.82)!important;-webkit-backdrop-filter:blur(22px)!important;backdrop-filter:blur(22px)!important}
+html body #ocLoading#ocLoading{background:rgba(8,5,24,.97)!important}
 @keyframes oclHop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
 @keyframes oclFloat{50%{transform:translateY(-6px) rotate(-4deg)}}
 @media(prefers-reduced-motion:reduce){#ocLoading .ocl-load i,#ocLoading .ocl-hero svg{animation:none}}
@@ -11769,10 +11773,10 @@ html body #ocLoading#ocLoading{background:rgba(8,5,24,.82)!important;-webkit-bac
   }
   var barTimer=null,LOAD_MS=3500;
   function showLoader(){
-    var el=ensureLoader(),u=el.querySelector('.ocl-bar u'),pc=el.querySelector('.ocl-pc'),s0=Date.now();
-    el.classList.add('show');clearInterval(barTimer);
-    function tick(){var p=Math.min(100,Math.round((Date.now()-s0)/LOAD_MS*100));u.style.width=p+'%';pc.textContent='%'+p;if(p>=100)clearInterval(barTimer)}
-    tick();barTimer=setInterval(tick,50);
+    var el=ensureLoader(),pc=el.querySelector('.ocl-pc'),s0=performance.now();
+    el.classList.add('show');cancelAnimationFrame(barTimer);pc.textContent='%0';
+    function tick(){var p=Math.max(0,Math.min(100,Math.round((performance.now()-s0)/LOAD_MS*100)));pc.textContent='%'+p;if(p<100&&el.classList.contains('show'))barTimer=requestAnimationFrame(tick)}
+    barTimer=requestAnimationFrame(tick);
   }
   function hideLoader(){if(loader)loader.classList.remove('show');}
   function raf2(fn){requestAnimationFrame(function(){requestAnimationFrame(fn);});}
@@ -27196,7 +27200,7 @@ html body #onlineClassPage #ocBar{bottom:auto;max-height:calc(58% - 80px)}
 /* sıralama kartı: sayfanın üstündeki boşlukta */
 html body #onlineClassPage #ocBar{top:max(8px,env(safe-area-inset-top))!important;left:52px!important;right:8px!important;width:auto!important;bottom:auto}
 #ocBar .oc-head{padding:0 0 2px;margin-bottom:2px;font-size:12px;line-height:16px}
-#ocBar .oc-p{width:50%;height:20px;grid-template-columns:15px minmax(0,max-content) max-content;justify-content:start;column-gap:4px;padding:0 5px 0 3px;border-radius:6px}
+#ocBar .oc-p{width:max-content;max-width:50%;height:20px;grid-template-columns:15px minmax(0,max-content) max-content;justify-content:start;column-gap:4px;padding:0 7px 0 3px;border-radius:6px}
 #ocBar .oc-p i{grid-row:auto;width:15px;height:15px;font-size:9px}
 #ocBar .oc-p b{font-size:11px}
 #ocBar .oc-p span{font-size:9.5px;white-space:nowrap}

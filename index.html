@@ -7878,7 +7878,7 @@ function barRd(A,B,D){const a=!!(A&&A.ok),b=!!(B&&B.ok);if(a&&!b)return BAR_HIT;
 function calcBar(d,a,b){const s=(d&&d.s)||{},D=(+(d&&d.tq)||15)*1000*BAR_REF,g=(q,u)=>s['a'+q+'_'+u]||(u===uid&&mine[q])||(u!==uid&&oppLoc[q])||null;let acc=0,ko=0,fin=0;
   for(let q=0;q<10;q++){const A=g(q,a),B=g(q,b),dl=barRd(A,B,D);
     if(!(A&&B))return{acc,live:Math.max(-50,Math.min(50,acc+dl)),ko:0,fin,done:false};/* turu süren soru: bekleyen taraf yanlış sayılır (canlı) */
-    acc+=dl;fin++;if(acc>=50){acc=50;ko=1;break}if(acc<=-50){acc=-50;ko=-1;break}}
+    acc+=dl;fin++}
   return{acc,live:acc,ko,fin,done:true}}
 function barWin(c,a,b){return c.ko===1?a:c.ko===-1?b:Math.abs(c.acc)<.05?'tie':c.acc>0?a:b}
 function paintBar(c){const L=$('dTL'),R=$('dTR'),K=$('dTM'),T=$('dTug');if(!L||!R||!K||!T)return;
@@ -7940,7 +7940,7 @@ function ask(){if(shown||!M)return;
   else if(qi>0){showOv('n',qi+1);ovQ=qi;ovT=setTimeout(go,NUM_MS)}
   else go()}
 function pk(i){if(lock||shown)return;lock=true;clearInterval(tm);cdStop();const q=M.q[qi],ok=i===q.a,ms=i<0?TQ*1000:Math.round(Math.min(TQ*1000,Date.now()-qT0)),rec={i:i,ms:ms,ok:ok};
-  mine[qi]=rec;ansAt[qi]=Date.now();putAns(qi,rec);wrongMark();
+  mine[qi]=rec;ansAt[qi]=Date.now();putAns(qi,rec);wrongMark();try{window.playAnswerSfx(ok)}catch(e){}
   [...$('dO').children].forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok');else if(j===i)b.classList.add('no')});
   sync()}
 /* ===== CİNSİYET KISITI + AİLE ODASI ===== */
@@ -8197,7 +8197,7 @@ function famGShowQ(i){if(!famG)return;const d=famG.doc;if(i>=famNQ(d)){famGFinis
   famG.tm=setInterval(()=>{if(!famG)return;const l=Math.max(0,TQ-(Date.now()-famG.qT0)/1000),t=$('fgT'),b=$('fgBar');if(t)t.textContent=String(Math.ceil(l));if(b)b.style.transform='scaleX('+(l/TQ)+')';if(l<=0&&!famG.ans)famGAnswer(-1);famGForce()},250);
   famGLive()}
 function famGAnswer(i){if(!famG||famG.ans||famG.qi<0)return;const d=famG.doc,q=famG.qi,Q=d.q[q],TQ=+d.tq||10,ms=i<0?TQ*1000:Math.min(TQ*1000,Date.now()-famG.qT0),rec={i:i,ms:Math.round(ms),ok:i===Q.a};
-  famG.ans=rec;famG.loc[q]=rec;const o=$('fgO');if(o)[...o.children].forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add(rec.ok?'ok':'no')});
+  famG.ans=rec;famG.loc[q]=rec;try{window.playAnswerSfx(rec.ok)}catch(e){}const o=$('fgO');if(o)[...o.children].forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add(rec.ok?'ok':'no')});
   try{navigator.vibrate&&navigator.vibrate(rec.ok?15:40)}catch(e){}
   const hid=famG.hid,w=()=>F.updateDoc(F.doc(db,'famRooms',hid),{['a.'+q+'_'+uid]:rec});
   w().catch(()=>setTimeout(()=>{if(famG)w().catch(e=>console.warn('famCevap',e))},800));
@@ -13172,6 +13172,9 @@ html body #friendsManageModal#friendsManageModal#friendsManageModal #friendsMana
 #ibCf.rich .ibcf-yes{background:linear-gradient(#6df5a0,#22b566 55%,#138a4a);border-color:#c2ffe0;box-shadow:0 4px 0 #0a5a2e}
 #ibCf.rich .ibcf-no{background:linear-gradient(#ff8c9b,#ec3f57 55%,#c22340);border-color:#ffd0d8;box-shadow:0 4px 0 #6e0e24;color:#fff}
 #ibCf.rich .ibcf-b button.ibcf-yes::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2012.5l5%205L20%206.5%27/%3E%3C/svg%3E")}
+</style>
+<style id="online-hide-scores">
+html body #dMe,html body #dOp,html body #famScene .fs-sc,html body .wsc .ws-s,html body .lsc .ls-s,html body .dsc span b,html body .fgr-ws,html body .fgr-r>b{display:none!important}
 </style>
 </body>
 </html><style>

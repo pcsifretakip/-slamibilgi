@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script id="molla-ses">
+/* Mollaya Sor: doğru şıkkın sesi (molla-a..d.mp3) çalar, aynı cümle ekrana yazılır */
+window.mollaSoz=function(L){
+ var T={A:'Bu sorunun cevabı A şıkkı evladım.',B:'Bana kalırsa doğrusu B şıkkı, gözümün nuru.',C:'Bismillah de, C şıkkını işaretle yavrum.',D:'Gönlüm D şıkkı diyor, haydi hayırlısı kurbanım.'};
+ try{if(window.mollaAu)window.mollaAu.pause();
+  if(localStorage.getItem('islamibilgi_snd')!=='0'){window.mollaAu=new Audio('molla-'+L.toLowerCase()+'.mp3');var p=window.mollaAu.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}
+ return T[L]||''};
+</script>
 <script id="vib-boost">
 /* Titreşim ayarı açıkken tüm titreşimler daha güçlü (uzun) olur; ayar kapalıyken hiçbir yerde titremez. */
 (function(){
@@ -3758,8 +3766,8 @@ $('la').onclick=()=>{if(lock||used.la)return;used.la=1;$('la').disabled=true;
 $('l2').onclick=()=>{if(lock||used.l2||dbl)return;used.l2=1;dbl=true;$('l2').disabled=true;
   jokerToast('܌️','','Çift Cevap','İlk cevabın yanlışsa bir hakkın daha var, tekrar seçebilirsin.')};
 $('lp').onclick=()=>{if(lock||used.lp)return;used.lp=1;$('lp').disabled=true;
-  const L="ABCD"[Q[i].a],V=['Evladım, bence cevap '+L+' şıkkı.','Bismillah, '+L+' şıkkını işaretle derim.','Bunu biliyorum! '+L+' şıkkı bence.','Maşallah, sağlam soru! Cevap '+L+' şıkkı.'];
-  hocaModal(L,V[Math.floor(Math.random()*V.length)])};
+  const L="ABCD"[Q[i].a];
+  hocaModal(L,mollaSoz(L))};
 const uiClickAudio=new Audio('51fab3d04e.mp3');uiClickAudio.preload='auto';
 function playUiClick(){if(!SND)return;try{uiClickAudio.currentTime=0;const p=uiClickAudio.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 /* basma efekti: parlama + ses + titreşim */
@@ -4836,8 +4844,8 @@ s.addEventListener('click',function(e){var b=e.target.closest('[data-buy]'),c=e.
   g('l2').onclick=function(){if(lock||dbl||g('l2').disabled)return;if(!use('ciftcevap'))return;dbl=true;g('l2').disabled=true;
     jokerToast('܌️','','Çift Cevap','İlk cevabın yanlışsa bir hakkın daha var, tekrar seçebilirsin.')};
   g('lp').onclick=function(){if(lock||g('lp').disabled)return;if(!use('molla'))return;g('lp').disabled=true;
-    var L="ABCD"[Q[i].a],V=['Evladım, bence cevap '+L+' şıkkı.','Bismillah, '+L+' şıkkını işaretle derim.','Bunu biliyorum! '+L+' şıkkı bence.','Maşallah, sağlam soru! Cevap '+L+' şıkkı.'];
-    hocaModal(L,V[Math.floor(Math.random()*V.length)])};
+    var L="ABCD"[Q[i].a];
+    hocaModal(L,mollaSoz(L))};
   render();setInterval(render,600);
 })();
 </script>
@@ -7248,7 +7256,7 @@ function joker(k){if(questions[at]&&questions[at].a==null){$('irNote').textConte
 used[k]=true;jokerQuestion=true;renderRoundJokers();const q=questions[at],bs=[...content.querySelectorAll('[data-answer]')];
 if(k==='feraset'){const eliminate=Math.max(1,Math.ceil((bs.length-1)/2));let wrong=bs.filter(b=>+b.dataset.answer!==q.a&&!b.disabled).sort(()=>Math.random()-.5).slice(0,eliminate);wrong.forEach(b=>{b.disabled=true;b.style.opacity='.25';b.dataset.eliminated='1'});$('irNote').textContent='Feraset: yanlış seçenekler elendi.'}
 if(k==='seyirci'){const vals=Array.from({length:q.o.length},(_,n)=>n===q.a?25+Math.random()*35:Math.random()*30);const sum=vals.reduce((a,b)=>a+b,0);const pct=vals.map(v=>Math.round(v/sum*100));showLegacyAudience(pct,bs.map(b=>b.disabled),q.a);return}
-if(k==='molla'){const L='ABCD'[q.a],V=['Evladım, bence cevap '+L+' şıkkı.','Bismillah, '+L+' şıkkını işaretle derim.','Bunu biliyorum! '+L+' şıkkı bence.','Maşallah, sağlam soru! Cevap '+L+' şıkkı.'];playMollaAnswerSound(q.a);showLegacyMolla(L,V[Math.floor(Math.random()*V.length)]);return}
+if(k==='molla'){const L='ABCD'[q.a];showLegacyMolla(L,mollaSoz(L));return}
 if(k==='ciftcevap'){doubleActive=true;doubleAttempted=false;$('irNote').textContent='Çift Cevap aktif: ilk cevabın yanlış olsa bir kez daha seçebilirsin.'}
 if(k==='feraset')showLegacyToast('✨','Feraset','İki yanlış şık elendi, kalan iki şıktan birini seç.');else showLegacyToast('—2','Çift Cevap','İlk cevabın yanlışsa bir hakkın daha var, tekrar seçebilirsin.');
 }
@@ -14718,17 +14726,8 @@ window.EXTRA_DAILY_QUESTIONS=(Array.isArray(window.EXTRA_DAILY_QUESTIONS)?window
   function jCift(){dbl=true;mToast('—2','Çift Cevap','İlk cevabın yanlışsa bir hakkın daha var, tekrar seçebilirsin.')}
   function jMolla(){
     var answerIndex=order.indexOf(cur.a);
-    var L='ABCD'[answerIndex],V=['Evladım, bence cevap '+L+' şıkkı.','Bismillah, '+L+' şıkkını işaretle derim.','Bunu biliyorum! '+L+' şıkkı bence.','Maşallah, sağlam soru! Cevap '+L+' şıkkı.'];
-    /* Günlük sorularda da doğru şıkkın sesini çal. Dosyalar index.html ile aynı klasörde olmalı. */
-    try{
-      if(window.dailyMollaAudio){window.dailyMollaAudio.pause();window.dailyMollaAudio.currentTime=0}
-      window.dailyMollaAudio=new Audio(new URL(['a.mp3','b.mp3','c.mp3','d.mp3'][answerIndex]||'a.mp3',document.baseURI).href);
-      window.dailyMollaAudio.preload='auto';
-      var playPromise=window.dailyMollaAudio.play();
-      if(playPromise&&playPromise.catch)playPromise.catch(function(err){console.warn('Mollaya Sor ses dosyası çalınamadı:',err)});
-      window.dailyMollaAudio.addEventListener('error',function(){console.warn('Mollaya Sor ses dosyası yüklenemedi:',window.dailyMollaAudio.src)});
-    }catch(err){console.warn('Mollaya Sor ses hatası:',err)}
-    $('hcL').textContent=L;$('hcQ').textContent=''+V[Math.floor(Math.random()*V.length)]+'';mOpenJ('hc')}
+    var L='ABCD'[answerIndex];
+    $('hcL').textContent=L;$('hcQ').textContent=''+mollaSoz(L)+'';mOpenJ('hc')}
   function jSeyirci(){
     var bs=[].slice.call($('dpO').children),ok=order.indexOf(cur.a),off=bs.map(function(b){return b.disabled}),raw=[],sum=0;
     bs.forEach(function(b,k){raw[k]=off[k]?0:(k===ok?55+Math.random()*20:Math.random()*20);sum+=raw[k]});

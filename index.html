@@ -18363,7 +18363,7 @@ function jokerIco(k){return ico(k,'hcr-em')}
     {c:'kutuphane',id:'kt50',ic:'📖',t:'Kitap Kurdu',d:'Kütüphanede toplam 50 sayfa oku.',m:'rdAll',g:50,r:{d:70}},
     {c:'kutuphane',id:'kt200',ic:'🕯️',t:'Gece Okuyucusu',d:'Kütüphanede toplam 200 sayfa oku.',m:'rdAll',g:200,r:{d:200,j:{feraset:1}}},
     {c:'kutuphane',id:'kt1000',ic:'🏛️',t:'Kütüphane Ustası',d:'Kütüphanede toplam 1.000 sayfa oku.',m:'rdAll',g:1000,r:{d:700,j:{molla:1,ciftcevap:1}}},
-    {c:'kutuphane',id:'ktdb',ic:'💬',t:'Dil Belası Okuru',d:'Dil Belası kitabından 25 sayfa oku.',m:'rdDb',g:25,r:{d:50}},
+    {c:'kutuphane',id:'ktdb',ic:'💬',t:'Kalplerin Keşfi Okuru',d:'Kalplerin Keşfi kitabından 25 sayfa oku.',m:'rdDb',g:25,r:{d:50}},
     {c:'kutuphane',id:'ktmk',ic:'✉️',t:'Mektubat Okuru',d:'Mektubat kitabından 25 sayfa oku.',m:'rdMk',g:25,r:{d:50}},
     {c:'kutuphane',id:'ktmn',ic:'🔮',t:'Marifetnâme Okuru',d:'Marifetnâme kitabından 25 sayfa oku.',m:'rdMn',g:25,r:{d:50}},
     {c:'kutuphane',id:'ktsy',ic:'🌙',t:'Siyer Okuru',d:'Siyer-i Nebî kitabından 25 sayfa oku.',m:'rdSy',g:25,r:{d:50}},
@@ -26913,7 +26913,7 @@ var BOOKS=[
  {name:'Marifetnâme',by:'İbrahim Hakkı',cat:1,c:'#17294a',m:'orbit',fn:'openMarifetname'},
  {name:'Tezkiretül Evliya',by:'Feridüddin Attâr',cat:1,c:'#2b2a26',m:'beads',fn:'openTezkire'},
  {name:'Siyer-i Nebî',cat:2,c:'#1f4a33',m:'dome',fn:'openSiyer'},
- {name:'Dil Belası',cat:2,c:'#4a3217',m:'chat',fn:'openDilBelasi'}
+ {name:'Kalplerin Keşfi',by:'İmam Gazâlî',cat:2,c:'#4a3217',m:'chat',fn:'openDilBelasi'}
 ];
 var CATS=[['Kur’an','القرآن الكريم'],['Tasavvuf','التصوف'],['Siyer ve ahlak','السيرة والأخلاق']];
 function mark(m){var p='',k,i;
@@ -26955,7 +26955,7 @@ function build(){
   if(el.classList.contains('kt-cv')&&det<0)showDetail(k,el);else openBook(k)});
  document.body.appendChild(lib)}
 var det=-1,listY=0,moving=false;
-var ABOUT=['Müslümanların kutsal kitabı. Mushaf sayfa düzeninde okunur.','Ayetlerin Türkçe meali, Arapça metniyle birlikte.','Mektuplardan oluşan bir tasavvuf eseri.','İbrahim Hakkı’nın din, tasavvuf ve ilimleri bir arada işlediği eseri.','Feridüddin Attâr’ın velilerin hayat ve menkıbelerini anlattığı eseri.','Peygamber Efendimizin hayatı.','Dilin afetlerini anlatan bir ahlak kitabı.'];
+var ABOUT=['Müslümanların kutsal kitabı. Mushaf sayfa düzeninde okunur.','Ayetlerin Türkçe meali, Arapça metniyle birlikte.','Mektuplardan oluşan bir tasavvuf eseri.','İbrahim Hakkı’nın din, tasavvuf ve ilimleri bir arada işlediği eseri.','Feridüddin Attâr’ın velilerin hayat ve menkıbelerini anlattığı eseri.','Peygamber Efendimizin hayatı.','İmam Gazâlî’nin kalp terbiyesi ve ahlak üzerine eseri.'];
 function still(){return window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches}
 /* kapağı eski yerinden yeni yerine uçur */
 function fly(el,from){if(still()||!el.animate)return;var t=el.getBoundingClientRect();
@@ -27862,4 +27862,58 @@ html body #yakindaOnlyScreen#yakindaOnlyScreen#yakindaOnlyScreen .ilim-buttons .
 </style>
 <script id="ilim-medrese-oda-js">
 (function(){var m=document.getElementById("mdBg");if(m)m.innerHTML=`<svg viewBox="0 0 400 750" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1d1462"/><stop offset=".35" stop-color="#342391"/><stop offset=".65" stop-color="#6d519f"/><stop offset=".85" stop-color="#b99bab"/><stop offset="1" stop-color="#e6d3b4"/></linearGradient></defs><rect width="400" height="750" fill="url(#wall)"/><g fill="none" stroke="#e9c46a" stroke-width="1.2" opacity="0.42"><path d="M23.4 99.4H44.6V120.6H23.4Z"/><path d="M34 95L49 110L34 125L19 110Z"/><circle cx="34" cy="110" r="5.1"/></g><g fill="none" stroke="#e9c46a" stroke-width="1.2" opacity="0.42"><path d="M355.4 99.4H376.6V120.6H355.4Z"/><path d="M366 95L381 110L366 125L351 110Z"/><circle cx="366" cy="110" r="5.1"/></g><g fill="none" stroke="#e9c46a" stroke-width="1.2" opacity="0.42"><path d="M14.9 197.9H29.1V212.1H14.9Z"/><path d="M22 195L32 205L22 215L12 205Z"/><circle cx="22" cy="205" r="3.4"/></g><g fill="none" stroke="#e9c46a" stroke-width="1.2" opacity="0.42"><path d="M369.5 281.5H386.5V298.5H369.5Z"/><path d="M378 278L390 290L378 302L366 290Z"/><circle cx="378" cy="290" r="4.1"/></g><g fill="none" stroke="#e9c46a" stroke-width="1.2" opacity="0.42"><path d="M14.1 360.1H33.9V379.9H14.1Z"/><path d="M24 356L38 370L24 384L10 370Z"/><circle cx="24" cy="370" r="4.8"/></g><g fill="none" stroke="#e9c46a" stroke-width="1.2" opacity="0.42"><path d="M366.9 447.9H381.1V462.1H366.9Z"/><path d="M374 445L384 455L374 465L364 455Z"/><circle cx="374" cy="455" r="3.4"/></g><g fill="none" stroke="#e9c46a" stroke-width="1.2" opacity="0.42"><path d="M18.2 527.2H33.8V542.8H18.2Z"/><path d="M26 524L37 535L26 546L15 535Z"/><circle cx="26" cy="535" r="3.7"/></g><g fill="none" stroke="#e9c46a" stroke-width="1.2" opacity="0.42"><path d="M361.4 599.4H382.6V620.6H361.4Z"/><path d="M372 595L387 610L372 625L357 610Z"/><circle cx="372" cy="610" r="5.1"/></g><g transform="translate(368 205) scale(0.9)" fill="#ffd978" opacity="0.65"><path d="M3-14A15 15 0 1 0 14 8A12 12 0 1 1 3-14Z"/><path d="M11-7l2 4.5 5 .5-3.7 3.3 1.1 4.9-4.4-2.6-4.4 2.6 1.1-4.9L3-2l5-.5Z"/></g><g transform="translate(28 285) scale(0.7)" fill="#ffd978" opacity="0.55"><path d="M3-14A15 15 0 1 0 14 8A12 12 0 1 1 3-14Z"/><path d="M11-7l2 4.5 5 .5-3.7 3.3 1.1 4.9-4.4-2.6-4.4 2.6 1.1-4.9L3-2l5-.5Z"/></g><g transform="translate(30 455) scale(0.8)" fill="#ffd978" opacity="0.55"><path d="M3-14A15 15 0 1 0 14 8A12 12 0 1 1 3-14Z"/><path d="M11-7l2 4.5 5 .5-3.7 3.3 1.1 4.9-4.4-2.6-4.4 2.6 1.1-4.9L3-2l5-.5Z"/></g><g transform="translate(374 535) scale(0.7)" fill="#ffd978" opacity="0.6"><path d="M3-14A15 15 0 1 0 14 8A12 12 0 1 1 3-14Z"/><path d="M11-7l2 4.5 5 .5-3.7 3.3 1.1 4.9-4.4-2.6-4.4 2.6 1.1-4.9L3-2l5-.5Z"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.55"><path d="M8.4 674.4H39.6V705.6H8.4Z"/><path d="M24 668L46 690L24 712L2 690Z"/><circle cx="24" cy="690" r="7.5"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.55"><path d="M52.4 674.4H83.6V705.6H52.4Z"/><path d="M68 668L90 690L68 712L46 690Z"/><circle cx="68" cy="690" r="7.5"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.55"><path d="M96.4 674.4H127.6V705.6H96.4Z"/><path d="M112 668L134 690L112 712L90 690Z"/><circle cx="112" cy="690" r="7.5"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.55"><path d="M140.4 674.4H171.6V705.6H140.4Z"/><path d="M156 668L178 690L156 712L134 690Z"/><circle cx="156" cy="690" r="7.5"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.55"><path d="M184.4 674.4H215.6V705.6H184.4Z"/><path d="M200 668L222 690L200 712L178 690Z"/><circle cx="200" cy="690" r="7.5"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.55"><path d="M228.4 674.4H259.6V705.6H228.4Z"/><path d="M244 668L266 690L244 712L222 690Z"/><circle cx="244" cy="690" r="7.5"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.55"><path d="M272.4 674.4H303.6V705.6H272.4Z"/><path d="M288 668L310 690L288 712L266 690Z"/><circle cx="288" cy="690" r="7.5"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.55"><path d="M316.4 674.4H347.6V705.6H316.4Z"/><path d="M332 668L354 690L332 712L310 690Z"/><circle cx="332" cy="690" r="7.5"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.55"><path d="M360.4 674.4H391.6V705.6H360.4Z"/><path d="M376 668L398 690L376 712L354 690Z"/><circle cx="376" cy="690" r="7.5"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.4"><path d="M36.8 724.8H55.2V743.2H36.8Z"/><path d="M46 721L59 734L46 747L33 734Z"/><circle cx="46" cy="734" r="4.4"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.4"><path d="M80.8 724.8H99.2V743.2H80.8Z"/><path d="M90 721L103 734L90 747L77 734Z"/><circle cx="90" cy="734" r="4.4"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.4"><path d="M124.8 724.8H143.2V743.2H124.8Z"/><path d="M134 721L147 734L134 747L121 734Z"/><circle cx="134" cy="734" r="4.4"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.4"><path d="M168.8 724.8H187.2V743.2H168.8Z"/><path d="M178 721L191 734L178 747L165 734Z"/><circle cx="178" cy="734" r="4.4"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.4"><path d="M212.8 724.8H231.2V743.2H212.8Z"/><path d="M222 721L235 734L222 747L209 734Z"/><circle cx="222" cy="734" r="4.4"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.4"><path d="M256.8 724.8H275.2V743.2H256.8Z"/><path d="M266 721L279 734L266 747L253 734Z"/><circle cx="266" cy="734" r="4.4"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.4"><path d="M300.8 724.8H319.2V743.2H300.8Z"/><path d="M310 721L323 734L310 747L297 734Z"/><circle cx="310" cy="734" r="4.4"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.4"><path d="M344.8 724.8H363.2V743.2H344.8Z"/><path d="M354 721L367 734L354 747L341 734Z"/><circle cx="354" cy="734" r="4.4"/></g><g fill="none" stroke="#8a6a2a" stroke-width="1.2" opacity="0.4"><path d="M388.8 724.8H407.2V743.2H388.8Z"/><path d="M398 721L411 734L398 747L385 734Z"/><circle cx="398" cy="734" r="4.4"/></g></svg>`})();
+</script>
+<style>
+#kkOv{position:fixed;inset:0;z-index:6000;display:none;background:#fbf5e3;color:#241d10}
+#kkOv.on{display:block}
+#kkSc{position:absolute;inset:0;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 90px;font:400 var(--fs,19px)/1.75 Georgia,serif}
+#kkSc>div{max-width:620px;margin:0 auto}
+#kkSc h3{text-align:center;font-size:1.1em;color:#4331a8;margin:1.4em 0 .4em}
+#kkSc p{margin:0 0 .8em;text-indent:1.2em}
+#kkOv .kb{position:absolute;left:0;right:0;z-index:2;display:none;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#140d44}
+#kkOv.bars .kb{display:flex}
+#kkTop{top:0;padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
+#kkBot{bottom:0}
+#kkOv button,#kkOv select{height:40px;min-width:44px;border:2px solid #fff1b8;border-radius:99px;background:linear-gradient(#ffe08a,#c98a1c);color:#3a2206;font:800 14px "Nunito",sans-serif;padding:0 12px}
+#kkOv select{flex:1;min-width:0}
+</style>
+<div id="kkOv"><div id="kkSc"><div></div></div><div class="kb" id="kkTop"><button type="button" id="kkX">‹ Geri</button><select id="kkToc" aria-label="İçindekiler"></select></div><div class="kb" id="kkBot"><button type="button" id="kkPrev">‹ Bölüm</button><button type="button" id="kkS">A−</button><button type="button" id="kkB">A+</button><button type="button" id="kkNext">Bölüm ›</button></div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},ov=$('kkOv'),sc=$('kkSc'),body=sc.firstChild,toc=$('kkToc'),CH=null,cur=0,fs=19;
+var BK={kk:{v:'KK',f:'kalplerin-kesfi.js',k:'dilbelasi_page'},mn:{v:'MN',f:'marifetname-metin.js',k:'marifetname_page',all:true},sy:{v:'SY',f:'siyer-metin.js',k:'siyer_page',all:true}},B=BK.kk;
+function get(k){try{return +localStorage.getItem(k)||0}catch(e){return 0}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+/* bölümler: ÖNSÖZ ve her "BÖLÜM" başlığı */
+function prep(){if(CH)return;CH=[];window[B.v].forEach(function(pg){pg[1].forEach(function(t,i){
+ var h=t.charAt(0)==='#';
+ if(!CH.length||(h&&(B.all||/BÖLÜM/.test(t))))CH.push({t:h?t.slice(1):'Giriş',p:pg[0],a:[]});
+ var c=CH[CH.length-1],n=pg[1][i+1];
+ if(h&&c.a.length===1&&c.a[0].h&&/BÖLÜM/.test(c.t)&&c.t.indexOf(':')<0)c.t+=': '+t.slice(1);
+ c.a.push({p:pg[0],h:h,t:h?t.slice(1):t})})});
+ toc.innerHTML=CH.map(function(c,i){return '<option value="'+i+'">'+esc(c.t)+'</option>'}).join('')}
+function show(i,page){cur=Math.max(0,Math.min(CH.length-1,i));toc.value=cur;
+ var h='',last=0,open='';
+ CH[cur].a.forEach(function(x){var mark=x.p!==last?' data-p="'+x.p+'"':'';last=x.p;
+  h+=x.h?'<h3'+mark+'>'+esc(x.t)+'</h3>':'<p'+mark+'>'+esc(x.t)+'</p>'});
+ body.innerHTML=h;sc.scrollTop=0;
+ var el=page&&body.querySelector('[data-p="'+page+'"]');if(el)sc.scrollTop=el.offsetTop-10;
+ set(B.k,page||CH[cur].p)}
+function start(){prep();var p=get(B.k),i=0;CH.forEach(function(c,k){if(c.a[0].p<=p)i=k});show(i,p)}
+function size(d){fs=Math.max(14,Math.min(30,fs+d));ov.style.setProperty('--fs',fs+'px');set('kk_fs',fs)}
+function open(id){B=BK[id];CH=null;toc.innerHTML='';body.innerHTML='';fs=get('kk_fs')||19;size(0);ov.classList.add('on');ov.classList.remove('bars');
+ if(window[B.v]){start();return}
+ body.innerHTML='<p>Kitap yükleniyor…</p>';var j=document.createElement('script');var me=B;j.src=me.f;
+ j.onload=function(){if(B===me)start()};j.onerror=function(){j.remove();body.innerHTML='<p>Kitap açılamadı. '+me.f+' dosyası index.html ile aynı klasörde olmalı.</p>';ov.classList.add('bars')};document.head.appendChild(j)}
+function close(){ov.classList.remove('on','bars')}
+var t;sc.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){if(!ov.classList.contains('on'))return;var p=0;[].forEach.call(body.querySelectorAll('[data-p]'),function(e){if(e.offsetTop<=sc.scrollTop+80)p=+e.getAttribute('data-p')});if(p)set(B.k,p)},250)});
+sc.onclick=function(){ov.classList.toggle('bars')};
+$('kkX').onclick=close;toc.onchange=function(){show(+toc.value)};
+$('kkPrev').onclick=function(){if(CH)show(cur-1)};$('kkNext').onclick=function(){if(CH)show(cur+1)};
+$('kkS').onclick=function(){size(-2)};$('kkB').onclick=function(){size(2)};
+window.openDilBelasi=function(){open('kk')};window.openMarifetname=function(){open('mn')};window.openSiyer=function(){open('sy')};
+if($('bDb'))$('bDb').onclick=window.openDilBelasi;if($('bMn'))$('bMn').onclick=window.openMarifetname;if($('bSy'))$('bSy').onclick=window.openSiyer;
+var back=window.__androidBack;window.__androidBack=function(){if(ov.classList.contains('on')){close();return true}return typeof back==='function'?back.apply(this,arguments):false};
+})();
 </script>

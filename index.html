@@ -27027,7 +27027,7 @@ function toc(k){var T=TOCS[BOOKS[k].name],box=lib.querySelector('.kt-toc');if(!T
  function fail(){box.innerHTML='<h2>İçindekiler</h2><p>Bölümler şu an yüklenemedi.</p>'}
  function fill(){if(det!==k||!box.isConnected)return;if(!window[T[0]])return fail();var L=[];
   window[T[0]].forEach(function(pg){pg[1].forEach(function(t){if(t.charAt(0)==='#'&&(T[3]||/BÖLÜM/.test(t)))L.push([t.slice(1),pg[0]])})});
-  box.innerHTML='<h2>İçindekiler</h2>';L.forEach(function(c){var x=document.createElement('button');x.type='button';x.className='kt-ch';x.textContent=c[0];
+  box.innerHTML='<h2>İçindekiler</h2>';if(T[0]==='MN'&&window.__mnAna)L=window.__mnAna(L,function(c){return c[0]});L.forEach(function(c){var x=document.createElement('button');x.type='button';x.className='kt-ch';x.textContent=c[0];
    x.onclick=function(e){e.stopPropagation();try{localStorage.setItem(T[2],c[1])}catch(z){}openBook(k)};box.appendChild(x)})}
  if(window[T[0]])return fill();var sc=document.createElement('script');sc.src=T[1];sc.onload=fill;sc.onerror=fail;document.head.appendChild(sc)}
 function still(){return window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches}
@@ -27976,6 +27976,10 @@ html body #yakindaOnlyScreen#yakindaOnlyScreen#yakindaOnlyScreen .ilim-buttons .
 #mnP>div{overflow-y:auto}
 #kkOv #mnP button,#mnP input{width:100%;height:auto;min-height:44px;margin-top:6px;padding:8px 12px;text-align:left;border:1px solid #e2d6b4;border-radius:10px;background:none;color:#241d10;font:600 15px "Nunito",sans-serif}
 #kkOv #mnP h4 button{width:44px;text-align:center;margin:0}
+#kkOv .mn-hiz{display:none}
+#kkOv .mn-hiz.on{display:flex;position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));align-items:center;gap:8px;padding:6px 8px;border:1px solid #dccfa8;border-radius:99px;background:#fffaec;box-shadow:0 8px 22px rgba(60,40,10,.25);white-space:nowrap}
+#kkOv .mn-hiz button{width:44px;height:44px;padding:0;border:1px solid #e2d6b4;border-radius:50%;background:none;color:#241d10;font-size:20px}
+#kkOv .mn-hiz b{min-width:56px;text-align:center;font:800 14px "Nunito",sans-serif}
 </style>
 <div id="kkOv"><div id="kkSc"><div></div></div><div class="kb" id="kkTop"><button type="button" id="kkX">‹ Geri</button><select id="kkToc" aria-label="İçindekiler"></select></div><div class="kb" id="kkBot"><button type="button" id="kkPrev">‹ Bölüm</button><button type="button" id="kkS">A−</button><button type="button" id="kkB">A+</button><button type="button" id="kkNext">Bölüm ›</button></div></div>
 <script>
@@ -28013,6 +28017,7 @@ $('kkX').onclick=close;toc.onchange=function(){show(+toc.value)};
 $('kkPrev').onclick=function(){if(CH)show(cur-1)};$('kkNext').onclick=function(){if(CH)show(cur+1)};
 $('kkS').onclick=function(){size(-2)};$('kkB').onclick=function(){size(2)};
 /* Marifetnâme okuma düzeni */
+window.__mnAna=function(list,ad){var r=/(^|[^A-ZÇĞİÖŞÜÂÎÛ])(BÖLÜM|BAB|BÂB|FEN|KİTAP|MUKADDİME|ÖNSÖZ|GİRİŞ|HÂTİME|HATİME)([^A-ZÇĞİÖŞÜÂÎÛ]|$)/,m=list.filter(function(x){return r.test(ad(x).toLocaleUpperCase('tr'))});return m.length>1?m:list};
 var P=document.createElement('div');P.id='mnP';
 var T=document.createElement('div');T.className='mn-top';T.innerHTML='<button type="button" data-a="mark" aria-label="İşaret koy">🔖</button><button type="button" data-a="set" aria-label="Yazı boyutu">Aa</button><button type="button" data-a="full" aria-label="Tam ekran">⛶</button><button type="button" data-a="x" aria-label="Kapat">✕</button>';
 var D=document.createElement('div');D.className='mn-bot';D.innerHTML='<small></small><div><button type="button" data-a="find"><i>⌕</i>Ara</button><button type="button" data-a="toc"><i>☰</i>İçindekiler</button><button type="button" data-a="list"><i>🔖</i>İşaretler</button><button type="button" data-a="flow"><i>»</i>Akış</button></div>';
@@ -28022,7 +28027,11 @@ function mnHead(){var c=CH[cur];return '<header class="mn-h"><em>Erzurumlu İbra
 function page(){var p=CH?CH[cur].a[0].p:0;[].forEach.call(body.querySelectorAll('[data-p]'),function(e){if(e.offsetTop<=sc.scrollTop+120)p=+e.getAttribute('data-p')});return p}
 function info(){if(B===BK.mn&&CH)D.firstChild.textContent='Sayfa '+page()+' / '+total()}
 function marks(){try{return JSON.parse(localStorage.getItem('mn_marks'))||[]}catch(e){return []}}
-var flow=0;function mnStop(){clearInterval(flow);flow=0}
+var flow=0,acc=0,hiz=get('mn_hiz')||4;
+var H=document.createElement('div');H.className='mn-hiz';H.innerHTML='<button type="button" data-h="-1" aria-label="Yavaşlat">−</button><b></b><button type="button" data-h="1" aria-label="Hızlandır">+</button><button type="button" data-h="0" aria-label="Akışı durdur">■</button>';ov.appendChild(H);
+function hizYaz(){H.querySelector('b').textContent='Hız '+hiz}
+function mnStop(){clearInterval(flow);flow=0;H.classList.remove('on')}
+H.onclick=function(e){var b=e.target.closest('button');if(!b)return;var d=+b.getAttribute('data-h');if(!d)return mnStop();hiz=Math.max(1,Math.min(15,hiz+d));set('mn_hiz',hiz);hizYaz()};
 function go(pg){var i=0;CH.forEach(function(c,k){if(c.a[0].p<=pg)i=k});P.className='';ov.classList.remove('bars');show(i,pg)}
 function row(t,pg){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){go(pg)};return b}
 function sheet(title){P.innerHTML='<h4>'+title+'<button type="button">✕</button></h4><div></div>';P.querySelector('button').onclick=function(){P.className=''};P.className='on';return P.lastChild}
@@ -28031,11 +28040,11 @@ function act(a){if(a==='x')return close();
  if(!CH)return;var box,m=marks(),pg=page();
  if(a==='mark'){if(m.indexOf(pg)<0){m.push(pg);set('mn_marks',JSON.stringify(m))}box=sheet('İşaret kondu');box.textContent='Sayfa '+pg}
  if(a==='set'){box=sheet('Yazı boyutu');[['A−',-2],['A+',2]].forEach(function(x){var b=row(x[0]);b.onclick=function(){size(x[1])};box.appendChild(b)})}
- if(a==='toc'){box=sheet('İçindekiler');CH.forEach(function(c){box.appendChild(row(c.t,c.a[0].p))})}
+ if(a==='toc'){box=sheet('İçindekiler');window.__mnAna(CH,function(c){return c.t}).forEach(function(c){box.appendChild(row(c.t,c.a[0].p))})}
  if(a==='list'){box=sheet('İşaretler');if(!m.length)box.textContent='Henüz işaret yok. Üstteki 🔖 ile ekleyebilirsin.';m.sort(function(x,y){return x-y}).forEach(function(n){box.appendChild(row('Sayfa '+n,n))})}
  if(a==='find'){box=sheet('Ara');var q=document.createElement('input'),r=document.createElement('div');q.placeholder='Kelime yaz';box.appendChild(q);box.appendChild(r);
   q.oninput=function(){r.innerHTML='';var w=q.value.trim().toLocaleLowerCase('tr'),n=0;if(w.length<3)return;window[B.v].forEach(function(g){g[1].forEach(function(t){var i=t.toLocaleLowerCase('tr').indexOf(w);if(i>-1&&n<40){n++;r.appendChild(row('s. '+g[0]+': …'+t.slice(Math.max(0,i-30),i+50)+'…',g[0]))}})});if(!n)r.textContent='Sonuç bulunamadı.'}}
- if(a==='flow'){mnStop();ov.classList.remove('bars');flow=setInterval(function(){if(!ov.classList.contains('on'))return mnStop();sc.scrollTop+=1},45)}}
+ if(a==='flow'){mnStop();ov.classList.remove('bars');hizYaz();H.classList.add('on');acc=0;flow=setInterval(function(){if(!ov.classList.contains('on'))return mnStop();acc+=hiz*.3;var n=Math.floor(acc);if(n){acc-=n;sc.scrollTop+=n}},30)}}
 [T,D].forEach(function(el){el.addEventListener('click',function(e){var b=e.target.closest('button');if(b){act(b.getAttribute('data-a'));info()}})});
 sc.addEventListener('click',function(){mnStop();P.className='';info()});sc.addEventListener('scroll',info);
 window.openDilBelasi=function(){open('kk')};window.openMarifetname=function(){open('mn')};window.openSiyer=function(){open('sy')};

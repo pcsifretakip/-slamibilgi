@@ -2732,7 +2732,7 @@ html body #frm#frm.lbm.lbm .frp .frtg{grid-template-columns:repeat(5,minmax(0,1f
   <button class="lbx" id="friendsManageClose" aria-label="Kapat">×</button>
   <h2>Arkadaşlarım</h2><p id="fmSub">Ekli arkadaşlarını yönetebilirsin.</p>
   <div class="fm-add"><h3 class="fm-addt">Arkadaş Ekle</h3><p class="fm-addh">Arkadaşının kullanıcı adını tam olarak yaz.</p>
-  <div class="pfsoc"><input id="pfIn" maxlength="14" placeholder="Kullanıcı adı" autocomplete="off" autocapitalize="off" aria-label="Arkadaşının kullanıcı adı"><button type="button" id="pfAdd">Ara</button></div><div class="pfmsg" id="pfMsg"></div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="pfNoReq"> Arkadaşlık isteklerini kapat</label></div>
+  <div class="pfsoc"><input id="pfIn" maxlength="14" placeholder="Kullanıcı adı" autocomplete="off" autocapitalize="off" aria-label="Arkadaşının kullanıcı adı"><button type="button" id="pfAdd">Ara</button></div><div class="pfmsg" id="pfMsg"></div><label class="nrq"><input type="checkbox" id="pfNoReq"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z" fill="#ffd23f"/><circle cx="12" cy="21" r="2" fill="#ff9f43"/><circle cx="18" cy="6" r="5.5" fill="#e5484d"/><path d="M15.5 6h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Arkadaşlık isteklerini kapat</span><i></i></label></div>
   <div class="fm-tabs" role="tablist"><button type="button" class="fm-tab on" data-fm-tab="f" role="tab">Arkadaşlar</button><button type="button" class="fm-tab" data-fm-tab="r" role="tab">İstekler <span id="fmReqN"></span></button><button type="button" class="fm-tab" data-fm-tab="b" role="tab">Engellenenler <span id="fmBlkN"></span></button></div>
   <div class="fm-msg" id="fmMsg" role="status"></div>
   <div id="friendsManageList"><div class="fm-empty">Arkadaş listesi yükleniyor…</div></div>
@@ -8715,7 +8715,7 @@ $('dSt').onclick=e=>{if(e.target.closest('.ws-x')){if(window.__famDuelOn&&shown)
 $('frL').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c)challenge(c.dataset.c,c.dataset.n)});
 const pdoc=()=>{try{const q=window.periodPts(),ob=window.__onBase?window.__onBase():{p:0,w:0};return{dk:q.dk,dpts:q.d,wk:q.wk,wpts:q.w,onp:ob.p,onw:ob.w,av:+(window.avGet?window.avGet():0)||0}}catch(e){return{}}};
 let lastLb=0;
-async function syncPts(){if(!db||!uid)return;try{await F.setDoc(F.doc(db,'users',uid),{name:nm(),pts:+(window.homePts?window.homePts():0)||0,...pdoc(),t:F.serverTimestamp()},{merge:true})}catch(e){}}
+let lastNk='';async function syncPts(){if(!db||!uid)return;const k=fold(nm());if(k&&k!=='misafir'&&uid+k!==lastNk)F.setDoc(F.doc(db,'users',uid),{nk:k},{merge:true}).then(()=>{lastNk=uid+k}).catch(e=>console.warn('nk',e));try{await F.setDoc(F.doc(db,'users',uid),{name:nm(),pts:+(window.homePts?window.homePts():0)||0,...pdoc(),t:F.serverTimestamp()},{merge:true})}catch(e){}}
 setInterval(()=>{if(db)syncPts()},20000);
 window.lbFetch=async()=>{try{if(Date.now()-lastLb<8000)return;lastLb=Date.now();if(!await boot())return;await syncPts();const pp=window.periodPts(),U=F.collection(db,'users');
   const map=(sn,f)=>sn.docs.map(d=>{const x=d.data();return{id:d.id,pid:String(x.pid||''),n:String(x.name||'Oyuncu').slice(0,14),c:+x[f]||0,p:+x.pts||0,op:+x.onp||0,ow:+x.onw||0,av:+x.av||0,me:d.id===uid}}).filter(r=>r.c>0).sort((x,y)=>y.c-x.c).slice(0,10);
@@ -8783,21 +8783,35 @@ async function refreshPendingRequests(){
  }catch(e){console.warn('pending friends',e);box.innerHTML='<div class="fm-empty">İstekler yüklenemedi.</div>'}
 }
 async function resolvePendingFriend(btn,accept){if(!await boot())return;const id=btn.dataset.fmAccept||btn.dataset.fmReject,ref=F.doc(db,'friendReqs',id);try{const sn=await F.getDoc(ref);if(!sn.exists()||sn.data().to!==uid||sn.data().st!=='pending'){fmNote('Bu istek artık beklemiyor.');await refreshPendingRequests();return}const r=sn.data();if(accept){{const gs=await F.getDoc(F.doc(db,'users',r.from));if(gs.exists()&&!ibGenderOK(gs.data())){await F.updateDoc(ref,{st:'rejected'});window.__showGenderBlock();await refreshPendingRequests();return}}await F.setDoc(F.doc(db,'users',uid,'friends',r.fromPid),{uid:r.from,name:r.fromName||'Oyuncu',added:F.serverTimestamp()});await F.updateDoc(ref,{st:'accepted'});fmNote((r.fromName||'Oyuncu')+' artık arkadaşın.')}else{await F.updateDoc(ref,{st:'rejected'});fmNote('Arkadaşlık isteği reddedildi.')}await refreshPendingRequests();await refreshManagedFriends()}catch(e){console.warn('resolve friend request',e);fmNote('İstek işlenemedi. Tekrar deneyebilirsin.')}}
+function fold(t){return String(t||'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
 window.__friendSearch=function(inp,btn,out){
   const res=document.createElement('div');res.style.cssText='margin-top:8px;text-align:center';out.after(res);let seq=0;
   const say=t=>{res.textContent=t||''};
+  function found(fu,name){
+    const old=document.getElementById('fpModal');if(old)old.remove();
+    const m=document.createElement('div');m.id='fpModal';
+    m.innerHTML='<div class="k" role="dialog" aria-modal="true" aria-label="Oyuncu bulundu"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#5b3fd1"/><circle cx="48" cy="37" r="16" fill="#ffd9a8"/><path d="M20 80c3-18 14-25 28-25s25 7 28 25c-16 16-40 16-56 0z" fill="#38d9ff"/><circle cx="74" cy="72" r="17" fill="#2ed573" stroke="#fff" stroke-width="3"/><path d="M66 72l6 6 11-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Oyuncu bulundu</h3><b></b><p role="status"></p><button type="button" class="g"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3l20 9-20 9 4-9z" fill="#3d2a9e"/><path d="M6 12h16" stroke="#f0dc9e" stroke-width="1.5"/></svg>İstek Gönder</button><button type="button" class="c"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e5484d"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>Vazgeç</button></div>';
+    m.querySelector('b').textContent=name;
+    const g=m.querySelector('.g'),note=m.querySelector('p');
+    m.onclick=e=>{e.stopPropagation();if(e.target===m||e.target.closest('.c'))m.remove()};
+    g.onclick=async()=>{g.disabled=true;note.textContent='Gönderiliyor…';const r=await window.__sendFriendRequestToUid(fu);if(r.ok){m.remove();inp.value='';frSentPop(name)}else{note.textContent=r.message;if(r.gender&&window.__showGenderBlock){m.remove();window.__showGenderBlock()}}};
+    document.body.appendChild(m);
+  }
   async function find(){
     const n=inp.value.trim(),my=++seq;out.textContent='';if(!n){say('Kullanıcı adını yaz.');return}
     say('Aranıyor…');if(!await boot()){say('Bağlantı kurulamadı.');return}
-    try{const x=await F.getDoc(F.doc(db,'usernames',unKey(n))),fu=x.exists()&&x.data().uid,u=fu?await F.getDoc(F.doc(db,'users',fu)):null;
+    try{
+      const list=new Map(),k=fold(n);
+      const x=await F.getDoc(F.doc(db,'usernames',unKey(n)));
+      if(x.exists()&&x.data().uid){const u=await F.getDoc(F.doc(db,'users',x.data().uid)),nn=u.exists()&&String(u.data().name||'');if(nn&&unKey(nn)===unKey(n.slice(0,14)))list.set(x.data().uid,nn)}
+      if(k)try{const q=await F.getDocs(F.query(F.collection(db,'users'),F.where('nk','==',k),F.limit(5)));q.forEach(d=>{const nn=String(d.data().name||'');if(fold(nn)===k)list.set(d.id,nn)})}catch(e){console.warn('nk search',e)}
       if(my!==seq)return;
-      const name=u&&u.exists()&&String(u.data().name||'');
-      if(!name||unKey(name)!==unKey(n.slice(0,14))){say('Bu adda oyuncu bulunamadı.');return}
-      if(fu===uid){say('Bu senin kullanıcı adın.');return}
-      say('Oyuncu bulundu: '+name+' ');
-      const g=document.createElement('button');g.type='button';g.textContent='İstek Gönder';g.style.cssText='margin:8px auto 0;display:block;padding:9px 18px;border:0;border-radius:999px;font-weight:900;background:#f0cd7a;color:#2a1f05';
-      g.onclick=async()=>{g.disabled=true;const r=await window.__sendFriendRequestToUid(fu);if(r.ok){inp.value='';say('');frSentPop(name)}else{say(r.message);if(r.gender&&window.__showGenderBlock)window.__showGenderBlock()}};
-      res.appendChild(g);
+      const own=list.delete(uid);
+      if(!list.size){say(own?'Bu senin kullanıcı adın.':'Bu adda oyuncu bulunamadı.');return}
+      say('');inp.blur();
+      if(list.size===1){const [fu,name]=[...list][0];found(fu,name);return}
+      say('Birden fazla oyuncu bulundu, birini seç:');
+      list.forEach((name,fu)=>{const c=document.createElement('button');c.type='button';c.textContent=name;c.style.cssText='display:block;margin:8px auto 0;padding:9px 18px;border:0;border-radius:999px;font-weight:900;background:#f0cd7a;color:#2a1f05';c.onclick=()=>found(fu,name);res.appendChild(c)});
     }catch(e){console.warn('friend search',e);say('Arama yapılamadı. İnternetini kontrol et.')}
   }
   btn.onclick=find;inp.onkeydown=e=>{if(e.key==='Enter')find()};inp.oninput=()=>{seq++;say('')};
@@ -13437,6 +13451,15 @@ html body #srOv .w .q{flex:0 0 auto!important;margin:0!important;padding:14px 0 
 #srOv .uy svg.u{width:84px;height:84px;stroke:none}
 #srOv .uy p{margin:0 0 20px;font-size:16px;line-height:1.45;font-weight:700}
 #pfIdBtn{display:none!important}
+#fpModal{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,1,24,.78)}
+#fpModal .k{width:100%;max-width:320px;box-sizing:border-box;padding:24px 20px;border-radius:28px;border:2px solid #f0cd7a;background:linear-gradient(#3b2496,#1b0f5e);box-shadow:0 18px 40px rgba(0,0,0,.5);text-align:center;color:#fff}
+#fpModal h3{margin:12px 0 4px;font-size:15px;color:#cfc2ff}#fpModal b{display:block;font-size:22px;overflow-wrap:anywhere}#fpModal p{min-height:20px;margin:10px 0;font-size:14px}
+#fpModal button{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:13px;border:0;border-radius:999px;font:900 16px inherit;font-family:inherit;color:#fff;background:linear-gradient(#6a52d9,#3d2a9e)}
+#fpModal button.g{background:linear-gradient(#f0dc9e,#e0b04e);color:#2a1f05}#fpModal button:disabled{opacity:.5}
+.nrq{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;border-radius:18px;border:1px solid rgba(240,205,122,.45);background:rgba(255,255,255,.07);font-size:14px;font-weight:800;color:#fff;cursor:pointer}
+.nrq input{position:absolute;opacity:0;width:1px;height:1px}.nrq span{flex:1;text-align:left}
+.nrq i{flex:none;width:44px;height:24px;border-radius:99px;background:#4a3d8f;position:relative}.nrq i:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.nrq input:checked~i{background:#e5484d}.nrq input:checked~i:after{left:23px}.nrq input:focus-visible~i{outline:2px solid #ffe28a}
 #srOv .md{flex:1;display:flex;align-items:center;justify-content:center}
 #srOv .kart{width:100%;box-sizing:border-box;padding:22px 18px 24px;border-radius:30px;border:2px solid #f0cd7a;background:linear-gradient(#3b2496,#1b0f5e);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 5px rgba(240,205,122,.14);text-align:center}
 #srOv .kart h3{margin:12px 0 16px;font-size:20px;line-height:1.35;font-weight:900;color:#fff}

@@ -2732,7 +2732,7 @@ html body #frm#frm.lbm.lbm .frp .frtg{grid-template-columns:repeat(5,minmax(0,1f
   <button class="lbx" id="friendsManageClose" aria-label="Kapat">×</button>
   <h2>Arkadaşlarım</h2><p id="fmSub">Ekli arkadaşlarını yönetebilirsin.</p>
   <div class="fm-add"><h3 class="fm-addt">Arkadaş Ekle</h3><p class="fm-addh">Arkadaşının kullanıcı adını tam olarak yaz.</p>
-  <div class="pfsoc"><input id="pfIn" maxlength="14" placeholder="Kullanıcı adı" autocomplete="off" autocapitalize="off" aria-label="Arkadaşının kullanıcı adı"><button type="button" id="pfAdd">Ara</button></div><div class="pfmsg" id="pfMsg"></div><label class="nrq"><input type="checkbox" id="pfNoReq"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z" fill="#ffd23f"/><circle cx="12" cy="21" r="2" fill="#ff9f43"/><circle cx="18" cy="6" r="5.5" fill="#e5484d"/><path d="M15.5 6h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Arkadaşlık isteklerini kapat</span><i></i></label></div>
+  <div class="pfsoc"><input id="pfIn" maxlength="14" placeholder="Kullanıcı adı" autocomplete="off" autocapitalize="off" aria-label="Arkadaşının kullanıcı adı"><button type="button" aria-label="Oyuncu ekle" id="pfAdd">Ara</button></div><div class="pfmsg" id="pfMsg"></div><label class="nrq"><input type="checkbox" id="pfNoReq"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z" fill="#ffd23f"/><circle cx="12" cy="21" r="2" fill="#ff9f43"/><circle cx="18" cy="6" r="5.5" fill="#e5484d"/><path d="M15.5 6h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Arkadaşlık isteklerini kapat</span><i></i></label></div>
   <div class="fm-tabs" role="tablist"><button type="button" class="fm-tab on" data-fm-tab="f" role="tab">Arkadaşlar</button><button type="button" class="fm-tab" data-fm-tab="r" role="tab">İstekler <span id="fmReqN"></span></button><button type="button" class="fm-tab" data-fm-tab="b" role="tab">Engellenenler <span id="fmBlkN"></span></button></div>
   <div class="fm-msg" id="fmMsg" role="status"></div>
   <div id="friendsManageList"><div class="fm-empty">Arkadaş listesi yükleniyor…</div></div>
@@ -8724,13 +8724,15 @@ function connect(u){
 setInterval(()=>{if(!VOICE_ENABLED){const x=document.getElementById('vcBar');if(x)x.remove();return}const s=document.getElementById('famScene');if(s&&s.classList.contains('on')&&famG&&famG.doc&&(+famG.doc.cap||2)>=3)ui();else if(on)stop();else{const b=document.getElementById('vcBar');if(b)b.remove()}},1500);
 })();
 /* ===== ARKADAŞLIK İSTEĞİ: profilden gönder → karşıda ortada Kabul/Reddet → kabul edilince iki taraf kendi listesine ekler ===== */
-let frOn=0,frInb=[];
+let frOn=0,frInb=[],frFirst=true;const frQuiet=new Set();
+function frBadge(){const b=document.querySelector('.hc-rw-fr');if(!b)return;const n=frInb.length;let e=b.querySelector('.fr-badge');if(!n){if(e)e.remove();return}if(!e){e=document.createElement('em');e.className='fr-badge';b.style.position='relative';b.appendChild(e)}const t=n>9?'9+':String(n);if(e.textContent!==t)e.textContent=t;b.setAttribute('aria-label','Arkadaşlarım, '+n+' bekleyen istek')}
+setInterval(frBadge,700);
 function frInGame(){return !!document.querySelector('#sGame.on,#sQuiz.on,#duel.on,#ilimRound.open,#dailyPlay.on')}
-function showFq(){const b=$('frReq'),r=frInb[0];if(!r||frInGame()){b.classList.remove('on');return}$('frReqT').textContent=r.fromName||'Oyuncu';const av=$('frReqAv');if(av){av.textContent='';const src=typeof r.fromAvatar==='string'?r.fromAvatar:'';if(src&&/^[a-zA-Z0-9_.-]+$/.test(src)){const im=document.createElement('img');im.src=src;im.alt=(r.fromName||'Oyuncu')+' avatarı';im.onerror=()=>{av.textContent=(r.fromName||'?').charAt(0).toLocaleUpperCase('tr')};av.appendChild(im)}else av.textContent=(r.fromName||'?').charAt(0).toLocaleUpperCase('tr')}if(!b.classList.contains('on'))document.body.appendChild(b);b.classList.add('on')}
+function showFq(){const b=$('frReq'),r=frInb[0];if(!r||frQuiet.has(r.id)||frInGame()){b.classList.remove('on');return}$('frReqT').textContent=r.fromName||'Oyuncu';const av=$('frReqAv');if(av){av.textContent='';const src=typeof r.fromAvatar==='string'?r.fromAvatar:'';if(src&&/^[a-zA-Z0-9_.-]+$/.test(src)){const im=document.createElement('img');im.src=src;im.alt=(r.fromName||'Oyuncu')+' avatarı';im.onerror=()=>{av.textContent=(r.fromName||'?').charAt(0).toLocaleUpperCase('tr')};av.appendChild(im)}else av.textContent=(r.fromName||'?').charAt(0).toLocaleUpperCase('tr')}if(!b.classList.contains('on'))document.body.appendChild(b);b.classList.add('on')}
 setInterval(function(){if(frInb.length)showFq()},700);
 (function(){function go(){setTimeout(function(){try{if(localStorage.getItem('islamibilgi_pid'))boot()}catch(e){}},2500)}if(document.readyState==='complete')go();else window.addEventListener('load',go)})();
 function listenFr(){if(frOn||!db)return;frOn=1;const C=F.collection(db,'friendReqs');
-  F.onSnapshot(F.query(C,F.where('to','==',uid)),async sn=>{const pending=sn.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.st==='pending');frInb=[];for(const r of pending){try{const b=await F.getDoc(F.doc(db,'users',uid,'blocked',r.fromPid));if(b.exists()){await F.updateDoc(F.doc(db,'friendReqs',r.id),{st:'rejected'});continue}}catch(e){}frInb.push(r)}showFq()},e=>console.warn('frReq',e));
+  F.onSnapshot(F.query(C,F.where('to','==',uid)),async sn=>{const pending=sn.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.st==='pending');if(frFirst&&!(sn.metadata.fromCache&&sn.empty)){frFirst=false;pending.forEach(r=>frQuiet.add(r.id))}frInb=[];for(const r of pending){try{const b=await F.getDoc(F.doc(db,'users',uid,'blocked',r.fromPid));if(b.exists()){await F.updateDoc(F.doc(db,'friendReqs',r.id),{st:'rejected'});continue}}catch(e){}frInb.push(r)}frInb.sort((a,b)=>frQuiet.has(a.id)-frQuiet.has(b.id));showFq();frBadge()},e=>console.warn('frReq',e));
   F.onSnapshot(F.query(C,F.where('from','==',uid)),sn=>{sn.docs.forEach(async d=>{const r=d.data();
     if(r.st==='accepted'){try{await F.setDoc(F.doc(db,'users',uid,'friends',r.toPid),{uid:r.to,name:r.toName||'Oyuncu',added:F.serverTimestamp()});await F.deleteDoc(d.ref);msg('✓ '+(r.toName||'Oyuncu')+' isteğini kabul etti');if($('frL').style.display!=='none')list();if(document.getElementById('friendsManageModal')?.classList.contains('on')&&window.__refreshManagedFriends)await window.__refreshManagedFriends()}catch(e){console.warn(e)}}
     else if(r.st==='rejected'){try{await F.deleteDoc(d.ref)}catch(e){}msg((r.toName||'Oyuncu')+' isteğini reddetti')}})},e=>console.warn('frReq',e))}
@@ -8816,14 +8818,20 @@ function fold(t){return String(t||'').toLocaleLowerCase('tr').replace(/ı/g,'i')
 window.__friendSearch=function(inp,btn,out){
   const res=document.createElement('div');res.style.cssText='margin-top:8px;text-align:center';out.after(res);let seq=0;
   const say=t=>{res.textContent=t||''};
+  function toast(text){
+    const o=document.getElementById('fpToast');if(o)o.remove();
+    const d=document.createElement('div');d.id='fpToast';d.setAttribute('role','status');
+    d.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11" fill="#7dffb0"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#06301b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';d.querySelector('span').textContent=text;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),2600);
+  }
   function found(fu,name){
     const old=document.getElementById('fpModal');if(old)old.remove();
     const m=document.createElement('div');m.id='fpModal';
-    m.innerHTML='<div class="k" role="dialog" aria-modal="true" aria-label="Oyuncu bulundu"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#5b3fd1"/><circle cx="48" cy="37" r="16" fill="#ffd9a8"/><path d="M20 80c3-18 14-25 28-25s25 7 28 25c-16 16-40 16-56 0z" fill="#38d9ff"/><circle cx="74" cy="72" r="17" fill="#2ed573" stroke="#fff" stroke-width="3"/><path d="M66 72l6 6 11-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Oyuncu bulundu</h3><b></b><p role="status"></p><button type="button" class="g"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3l20 9-20 9 4-9z" fill="#3d2a9e"/><path d="M6 12h16" stroke="#f0dc9e" stroke-width="1.5"/></svg>İstek Gönder</button><button type="button" class="c"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e5484d"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>Vazgeç</button></div>';
+    m.innerHTML='<div class="k" role="dialog" aria-modal="true" aria-label="Oyuncu bulundu"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#5b3fd1"/><circle cx="48" cy="37" r="16" fill="#ffd9a8"/><path d="M20 80c3-18 14-25 28-25s25 7 28 25c-16 16-40 16-56 0z" fill="#38d9ff"/><circle cx="74" cy="72" r="17" fill="#2ed573" stroke="#fff" stroke-width="3"/><path d="M66 72l6 6 11-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.5 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ffd23f"/></svg>Oyuncu bulundu<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.5 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ffd23f"/></svg></h3><b></b><p role="status"></p><button type="button" class="g"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3l20 9-20 9 4-9z" fill="#3d2a9e"/><path d="M6 12h16" stroke="#f0dc9e" stroke-width="1.5"/></svg>İstek Gönder</button><button type="button" class="c"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e5484d"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>Vazgeç</button></div>';
     m.querySelector('b').textContent=name;
     const g=m.querySelector('.g'),note=m.querySelector('p');
     m.onclick=e=>{e.stopPropagation();if(e.target===m||e.target.closest('.c'))m.remove()};
-    g.onclick=async()=>{g.disabled=true;note.textContent='Gönderiliyor…';const r=await window.__sendFriendRequestToUid(fu);if(r.ok){m.remove();inp.value='';frSentPop(name)}else{note.textContent=r.message;if(r.gender&&window.__showGenderBlock){m.remove();window.__showGenderBlock()}}};
+    g.onclick=async()=>{g.disabled=true;note.textContent='Gönderiliyor…';const r=await window.__sendFriendRequestToUid(fu);if(r.ok){m.remove();inp.value='';toast('İstek başarıyla gönderildi')}else{note.textContent=r.message;if(r.gender&&window.__showGenderBlock){m.remove();window.__showGenderBlock()}}};
     document.body.appendChild(m);
   }
   async function find(){
@@ -13480,11 +13488,18 @@ html body #srOv .w .q{flex:0 0 auto!important;margin:0!important;padding:14px 0 
 #srOv .uy svg.u{width:84px;height:84px;stroke:none}
 #srOv .uy p{margin:0 0 20px;font-size:16px;line-height:1.45;font-weight:700}
 #pfIdBtn{display:none!important}
-#fpModal{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,1,24,.78)}
-#fpModal .k{width:100%;max-width:320px;box-sizing:border-box;padding:24px 20px;border-radius:28px;border:2px solid #f0cd7a;background:linear-gradient(#3b2496,#1b0f5e);box-shadow:0 18px 40px rgba(0,0,0,.5);text-align:center;color:#fff}
-#fpModal h3{margin:12px 0 4px;font-size:15px;color:#cfc2ff}#fpModal b{display:block;font-size:22px;overflow-wrap:anywhere}#fpModal p{min-height:20px;margin:10px 0;font-size:14px}
-#fpModal button{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:13px;border:0;border-radius:999px;font:900 16px inherit;font-family:inherit;color:#fff;background:linear-gradient(#6a52d9,#3d2a9e)}
-#fpModal button.g{background:linear-gradient(#f0dc9e,#e0b04e);color:#2a1f05}#fpModal button:disabled{opacity:.5}
+html body .hc-rw-fr .fr-badge{position:absolute;top:-4px;right:8px;z-index:5;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;border:2px solid #fff;background:#e5263f;color:#fff;font:900 12px/16px "Nunito",system-ui,sans-serif;font-style:normal;text-align:center;pointer-events:none}
+html body #friendsManageModal#friendsManageModal#friendsManageModal .pfsoc #pfAdd:before{content:""!important;display:block!important;width:32px;height:32px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='9' r='6' fill='%233d2a9e'/%3E%3Cpath d='M2 28c0-8 5-11 11-11s11 3 11 11z' fill='%233d2a9e'/%3E%3Ccircle cx='24' cy='13' r='7.5' fill='%232e9e5b' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M24 9.5v7M20.5 13h7' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#fpModal,#fpToast{font-family:"Nunito",system-ui,sans-serif}
+#fpModal{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,1,24,.82)}
+#fpModal .k{width:100%;max-width:320px;box-sizing:border-box;padding:24px 20px 22px;border-radius:30px;border:3px solid #ffd36a;background:linear-gradient(#4a2fb5,#1b0f5e);box-shadow:0 0 0 6px rgba(255,211,106,.18),0 22px 50px rgba(0,0,0,.6);text-align:center;color:#fff}
+#fpModal h3{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0;font-size:21px;font-weight:900;color:#ffd36a}
+#fpModal b{display:block;padding:12px;border-radius:18px;background:rgba(255,255,255,.12);font-size:25px;font-weight:900;overflow-wrap:anywhere}
+#fpModal p{min-height:20px;margin:10px 0 0;font-size:14px;font-weight:900;color:#ffd0d0}
+html body #fpModal button{display:flex!important;width:100%;align-items:center;justify-content:center;gap:10px;margin:10px 0 0!important;padding:14px!important;border:0!important;border-radius:999px!important;font-family:inherit!important;font-size:18px!important;font-weight:900!important;color:#fff!important;background:linear-gradient(#ff6b76,#c92a3c)!important;box-shadow:0 5px 0 #7d1422!important}
+html body #fpModal button.g{color:#06301b!important;background:linear-gradient(#7dffb0,#22c56e)!important;box-shadow:0 5px 0 #0c7a40!important}
+#fpModal button:disabled{opacity:.55}
+#fpToast{position:fixed;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:2147483647;display:flex;align-items:center;justify-content:center;gap:10px;max-width:360px;margin:auto;padding:14px 16px;border-radius:999px;border:2px solid #7dffb0;background:#0b5e37;box-shadow:0 10px 28px rgba(0,0,0,.5);color:#fff;font-size:16px;font-weight:900;pointer-events:none}
 .nrq{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;border-radius:18px;border:1px solid rgba(240,205,122,.45);background:rgba(255,255,255,.07);font-size:14px;font-weight:800;color:#fff;cursor:pointer}
 .nrq input{position:absolute;opacity:0;width:1px;height:1px}.nrq span{flex:1;text-align:left}
 .nrq i{flex:none;width:44px;height:24px;border-radius:99px;background:#4a3d8f;position:relative}.nrq i:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
@@ -20499,7 +20514,7 @@ function add(){
  if(!gear)gear=bs[bs.length-1];
  var b=document.createElement('button');b.type='button';b.className='hc-rw hc-rw-fr';b.setAttribute('aria-label','Arkadaşlarım');
  b.innerHTML='<i class="hc-rw-ic">'+ICON+'</i><span>Arkadaşlar</span>';
- b.addEventListener('click',function(e){e.stopPropagation();var o=document.getElementById('openFriendsManage');if(o)o.click()});
+ b.addEventListener('click',function(e){e.stopPropagation();var o=document.getElementById('openFriendsManage');var bekleyen=b.querySelector('.fr-badge');if(o){o.click();if(bekleyen){var t=document.querySelector('[data-fm-tab="r"]');if(t)t.click()}}});
  nav.insertBefore(b,gear);
  window.dispatchEvent(new Event('resize'));
  return true}

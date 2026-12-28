@@ -1344,6 +1344,7 @@ if(window.AndroidAuth&&typeof window.AndroidAuth.showRewardedAd==='function'){
 html body #frm#frm.lbm.lbm .frp .frtg{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
 #pickOv #pkTiers>button:nth-child(5){grid-column:1/-1}
 </style>
+<style id="lb-online-tab">html body #lbm#lbm #lbTabs button{font-size:12.5px!important;padding:10px 2px!important;gap:3px!important}#lbm .lbpo{font-size:10px;opacity:.75;text-align:center}</style>
 </head>
 <body class="introOn">
 <div id="intro" role="dialog" aria-label="Giriş"><div id="iToast"></div>
@@ -2848,7 +2849,7 @@ html body #frm#frm.lbm.lbm .frp .frtg{grid-template-columns:repeat(5,minmax(0,1f
   <button class="lbx" id="lbX" aria-label="Kapat">×</button>
   <h2 class="lbtt">Liderlik Tablosu</h2>
   <p class="lbcap" id="lbCap">İlim Puanı en yüksek olanlar</p>
-  <div class="lbtabs" id="lbTabs" role="tablist"><button type="button" role="tab" data-tb="g" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 16h3v4H6zM10.5 11h3v9h-3zM15 6h3v14h-3z"/><path d="m5 10 4-4 3 2 6-5"/></svg><span>Genel</span></button><button type="button" role="tab" data-tb="d"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M4 9.5h16"/><path d="m8 14 2.2 2.2 5-5"/></svg><span>Günlük</span></button><button type="button" role="tab" data-tb="w"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M4 9.5h16"/><path d="M7.5 13h9M7.5 16.5h5"/></svg><span>Haftalık</span></button></div>
+  <div class="lbtabs" id="lbTabs" role="tablist"><button type="button" role="tab" data-tb="g" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 16h3v4H6zM10.5 11h3v9h-3zM15 6h3v14h-3z"/><path d="m5 10 4-4 3 2 6-5"/></svg><span>Genel</span></button><button type="button" role="tab" data-tb="d"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M4 9.5h16"/><path d="m8 14 2.2 2.2 5-5"/></svg><span>Günlük</span></button><button type="button" role="tab" data-tb="w"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M4 9.5h16"/><path d="M7.5 13h9M7.5 16.5h5"/></svg><span>Haftalık</span></button><button type="button" role="tab" data-tb="o"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span>Online</span></button></div>
   <div class="lbo" id="lb"></div>
    <div class="lbme" id="lbMe"></div>
 </div></div></div>
@@ -3046,18 +3047,19 @@ function periodPts(){/* Günün / haftanın (pazartesi başlar) kazanılan İlim
 window.periodPts=periodPts;try{periodPts()}catch(e){}setInterval(function(){try{periodPts()}catch(e){}},30000);
 function lbRows(all){/* Sıralama yalnızca İlim Puanına göre; sekmeye göre genel / günlük / haftalık */
   let n='Misafir';try{n=(localStorage.getItem(NM_KEY)||'Misafir').trim().slice(0,14)||'Misafir'}catch(e){}
-  const tb=(window.lbTab==='d'||window.lbTab==='w')?window.lbTab:'g',pp=periodPts(),mine=tb==='d'?pp.d:tb==='w'?pp.w:pp.g,src=tb==='d'?window.__lbRemoteD:tb==='w'?window.__lbRemoteW:window.__lbRemote;
+  const tb=(window.lbTab==='d'||window.lbTab==='w'||window.lbTab==='o')?window.lbTab:'g',pp=periodPts(),mine=tb==='o'?(+window.__onBase().w||0):tb==='d'?pp.d:tb==='w'?pp.w:pp.g,src=tb==='o'?window.__lbRemoteO:tb==='d'?window.__lbRemoteD:tb==='w'?window.__lbRemoteW:window.__lbRemote;
   let rows=(Array.isArray(src)?src:[]).filter(r=>!r.me).map(r=>Object.assign({},r));
   let ob={p:0,w:0};try{ob=window.__onBase()}catch(e){}rows.push({id:'me',n:n,c:mine,p:pp.g,op:ob.p,ow:ob.w,t:0,me:true});
   if(tb!=='g')rows=rows.filter(r=>(Number(r.c)||0)>0);
-  rows.sort((x,y)=>(Number(y.c)||0)-(Number(x.c)||0));return all?rows:rows.slice(0,10)}
+  rows.sort((x,y)=>(Number(y.c)||0)-(Number(x.c)||0)||(tb==='o'?(Number(x.op)||0)-(Number(y.op)||0):0));return all?rows:rows.slice(0,10)}
 function showLb(from,nf){
   if(!nf)window.lbTab='g';lbPrev=from;
-  const tb=(window.lbTab==='d'||window.lbTab==='w')?window.lbTab:'g',full=lbRows(true),a=full.slice(0,10),box=$('lb'),meBox=$('lbMe');
+  const tb=(window.lbTab==='d'||window.lbTab==='w'||window.lbTab==='o')?window.lbTab:'g',full=lbRows(true),a=full.slice(0,10),box=$('lb'),meBox=$('lbMe');
   const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const ini=n=>((String(n||'?').trim().charAt(0))||'?').toLocaleUpperCase('tr'),fmt=v=>(Number(v)||0).toLocaleString('tr-TR');
   const rt=r=>(r&&(Number(r.op)||0)>=10)?'%'+Math.round((Number(r.ow)||0)/Number(r.op)*100):'—';
   /* Oyuncunun toplam puanına göre derece avatarı (2500 P altında derece yok: baş harf görünür) */
+  const onl=r=>fmt(r.op)+' maç · %'+(r.op>0?Math.min(100,Math.round((Number(r.ow)||0)/r.op*100)):0);
   const rkI=p=>{p=Number(p)||0;let k=-1;for(let i=0;i<RK_NEED.length;i++)if(p>=RK_NEED[i])k=i;return k};
   const fillAv=(el,r,tag)=>{let src=null;try{const k=rkI(r&&r.p);if(k>=0)src=RK_AV[(r&&r.me&&avGet()===1)?1:0][k];else src=AVS[(r&&r.me&&avGet()===1)?1:0]}catch(e){}
     if(src){const w=mk('span','lbrk'+(AVS.indexOf(src)>=0?' lbdf':'')),im=document.createElement('img');im.alt='';im.src=src;w.appendChild(im);el.appendChild(w)}
@@ -3073,7 +3075,7 @@ function showLb(from,nf){
       {const dc=mk('span','lbdisc');fillAv(dc,r,'b');av.appendChild(dc);const fi=document.createElement('img');fi.className='lbfr';fi.alt='';fi.draggable=false;fi.src='rank_'+(ix+1)+'.png';av.appendChild(fi)}
       c.appendChild(av);
       c.appendChild(mk('div','lbpn',r?r.n:'—'));
-      c.appendChild(mk('div','lbpp',r?fmt(r.c)+' P':'—'));
+      c.appendChild(mk('div','lbpp',r?fmt(r.c)+(tb==='o'?' galibiyet':' P'):'—'));if(tb==='o'&&r)c.appendChild(mk('div','lbpo',onl(r)));
       const bl=mk('div','lbpb');bl.appendChild(mk('i','',String(ix+1)));c.appendChild(bl);pod.appendChild(c)});
     box.appendChild(pod);
     if(a.length>3){
@@ -3082,8 +3084,8 @@ function showLb(from,nf){
         const row=mk('div','lbr'+(r.me?' me':''));row.style.setProperty('--i',k);if(!r.me){row.dataset.friendUid=r.id;row.dataset.friendName=r.n;row.tabIndex=0;row.setAttribute('role','button')}
         row.appendChild(mk('span','lbrn',String(k+4)));
         {const e=mk('span','lbra');fillAv(e,r);row.appendChild(e)}
-        const nm=mk('span','lbrnm');nm.appendChild(mk('span','lbrt',r.n||'Misafir'));if(r.me)nm.appendChild(mk('small','','Sen'));row.appendChild(nm);
-        const pt=mk('span','lbrp',fmt(r.c));pt.appendChild(mk('small','',' P'));row.appendChild(pt);
+        const nm=mk('span','lbrnm');nm.appendChild(mk('span','lbrt',r.n||'Misafir'));if(r.me)nm.appendChild(mk('small','','Sen'));if(tb==='o')nm.appendChild(mk('small','',onl(r)));row.appendChild(nm);
+        const pt=mk('span','lbrp',fmt(r.c));pt.appendChild(mk('small','',tb==='o'?' G':' P'));row.appendChild(pt);
         list.appendChild(row)});
       box.appendChild(list)}
   }
@@ -3091,11 +3093,11 @@ function showLb(from,nf){
   const mi=full.findIndex(r=>r.me),me=mi>=0?full[mi]:null;meBox.innerHTML='';
   meBox.appendChild(mk('span','lbmk','SENİN SIRAN'));
   const mr=mk('div','lbmr');
-  mr.appendChild(mk('span','lbmn',me&&(Number(me.c)||0)>0?'#'+(mi+1):'—'));
+  mr.appendChild(mk('span','lbmn',me&&(Number(me.c)||0)>0?(tb==='o'&&mi>=10?'10+':'#'+(mi+1)):'—'));
   {const e=mk('span','lbra');fillAv(e,me);mr.appendChild(e)}
-  mr.appendChild(mk('span','lbrnm',me?me.n:'Misafir'));
-  const mp=mk('span','lbrp',fmt(me?me.c:0));mp.appendChild(mk('small','',' P'));mr.appendChild(mp);meBox.appendChild(mr);
-  $('lbCap').textContent=tb==='d'?'Günlük İlim Puanı':tb==='w'?'Haftalık İlim Puanı':'Genel İlim Puanı';
+  mr.appendChild(mk('span','lbrnm',me?me.n:(localStorage.getItem(NM_KEY)||'Misafir').trim().slice(0,14)));
+  const mp=mk('span','lbrp',fmt(me?me.c:0));mp.appendChild(mk('small','',tb==='o'?' G':' P'));mr.appendChild(mp);meBox.appendChild(mr);
+  $('lbCap').textContent=tb==='o'?'Online modda en çok kazananlar':tb==='d'?'Günlük İlim Puanı':tb==='w'?'Haftalık İlim Puanı':'Genel İlim Puanı';
   $('lbm').classList.add('on');if(!nf&&window.lbFetch)window.lbFetch();
 }
 $('lb').addEventListener('click',e=>{const r=e.target.closest('.lbpc[data-friend-uid],.lbr[data-friend-uid]');if(r&&window.__openPlayerFriendModal)window.__openPlayerFriendModal(r.dataset.friendUid,r.dataset.friendName)});$('lb').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.lbpc[data-friend-uid],.lbr[data-friend-uid]');if(r&&window.__openPlayerFriendModal){e.preventDefault();window.__openPlayerFriendModal(r.dataset.friendUid,r.dataset.friendName)}});
@@ -3746,12 +3748,12 @@ async function doLogout(){
     if((provider==='google'||provider==='facebook')&&window.ibFbAuth){const {U,au}=await window.ibFbAuth();if(au.currentUser)await U.signOut(au)}
     try{localStorage.setItem(AUTH_KEY,'1');localStorage.removeItem(AV_KEY);localStorage.removeItem(RK_KEY)}catch(e){}
     isLoggingOut=false;clearAccountModals();if(window.__restoreLoginScreen)window.__restoreLoginScreen();else if(typeof show==='function')show('sLogin',true)
-  }catch(e){isLoggingOut=false;showAccountActionError('Çıkış yapılamadı','Oturum kapatılamadı. İnternet BAĞLAntınızı kontrol edip tekrar deneyin.')}
+  }catch(e){isLoggingOut=false;showAccountActionError('Çıkış yapılamadı','Oturum kapatılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.')}
 }
 function openAccountConfirm(title,message,yes,label,fn){$('setm').classList.add('account-confirming');acOpen(title,message,yes,label,fn)}
 $('acctLogout').onclick=()=>openAccountConfirm('Çıkış Yap','Çıkış yapmak istiyor musunuz?','Evet, Çıkış','logout',doLogout);
 $('acctDelete').onclick=()=>openAccountConfirm('Emin misiniz?','Hesabınız ve tüm kayıtlarınız kalıcı olarak silinecek.','Evet, Sil','delete',doDelete);
-function deleteErrorText(e){const c=String(e&&e.code||'').toLowerCase();if(c.includes('requires-recent-login'))return'Güvenliğiniz için hesabı silmeden önce yeniden giriş yapmanız gerekiyor. Çıkış yapıp aynı hesapla tekrar giriş yaptıktan sonra silmeyi yeniden deneyin.';if(c.includes('permission-denied'))return'Firebase, hesabınıza ait çevrim içi kayıtların silinmesine izin vermedi. Bu izin Firestore güvenlik kurallarında açılmalı; uygulamada tekrar denemek tek başına çözmez.';if(c.includes('network')||c.includes('unavailable'))return'İnternet BAĞLAntısı kurulamadı. BAĞLAntınızı kontrol edip tekrar deneyin.';return'Hesap silinemedi. İnternet BAĞLAntınızı kontrol edip tekrar deneyin.'}
+function deleteErrorText(e){const c=String(e&&e.code||'').toLowerCase();if(c.includes('requires-recent-login'))return'Güvenliğiniz için hesabı silmeden önce yeniden giriş yapmanız gerekiyor. Çıkış yapıp aynı hesapla tekrar giriş yaptıktan sonra silmeyi yeniden deneyin.';if(c.includes('permission-denied'))return'Firebase, hesabınıza ait çevrim içi kayıtların silinmesine izin vermedi. Bu izin Firestore güvenlik kurallarında açılmalı; uygulamada tekrar denemek tek başına çözmez.';if(c.includes('network')||c.includes('unavailable'))return'İnternet bağlantısı kurulamadı. BAĞLAntınızı kontrol edip tekrar deneyin.';return'Hesap silinemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'}
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{code:'delete/timeout'})),ms))]);
 function showByeToast(){
   let el=document.getElementById('byeToast');
@@ -4015,7 +4017,7 @@ function afterFacebook(user){
         const c=e&&e.code||'';
         if(c==='auth/operation-not-allowed')say('Facebook girişi Firebase’de kapalı',4500);
         else if(c==='auth/account-exists-with-different-credential')say('Bu e-posta başka bir giriş yöntemiyle kayıtlı',4500);
-        else if(c==='auth/network-request-failed')say('İnternet BAĞLAntısını kontrol et',3500);
+        else if(c==='auth/network-request-failed')say('İnternet bağlantısını kontrol et',3500);
         else say('Facebook girişi yapılamadı',4000);
         console.warn('facebook native',e)
       }finally{busyFb=false}
@@ -4025,10 +4027,10 @@ function afterFacebook(user){
       const locked=currentAccountProvider();
       if(locked&&locked!=='facebook'){showAccountLock();return}
       if(window.AndroidAuth){
-        if(typeof window.AndroidAuth.signInFacebook!=='function'){say('Android Facebook BAĞLAntısı için uygulama kodu güncellenmeli',5000);return}
-        busyFb=true;say('Facebook ile BAĞLAnıyor…',15000);try{window.AndroidAuth.signInFacebook()}catch(e){busyFb=false;say('Facebook girişi başlatılamadı',4000)}return
+        if(typeof window.AndroidAuth.signInFacebook!=='function'){say('Android Facebook bağlantısı için uygulama kodu güncellenmeli',5000);return}
+        busyFb=true;say('Facebook ile bağlanıyor…',15000);try{window.AndroidAuth.signInFacebook()}catch(e){busyFb=false;say('Facebook girişi başlatılamadı',4000)}return
       }
-      busyFb=true;say('Facebook ile BAĞLAnıyor…',8000);
+      busyFb=true;say('Facebook ile bağlanıyor…',8000);
       try{
         const {U,au}=await window.ibFbAuth();
         const pr=new U.FacebookAuthProvider();pr.addScope('email');pr.addScope('user_friends');
@@ -4042,7 +4044,7 @@ function afterFacebook(user){
         if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')say('');
         else if(c==='auth/unauthorized-domain')say('Bu alan adı Firebase’de yetkili değil',4500);
         else if(c==='auth/operation-not-allowed')say('Facebook girişi Firebase’de kapalı',4500);
-        else if(c==='auth/network-request-failed')say('İnternet BAĞLAntısını kontrol et',3500);
+        else if(c==='auth/network-request-failed')say('İnternet bağlantısını kontrol et',3500);
         else say('Facebook girişi yapılamadı',4000);
         console.warn('facebook',e)
       }finally{busyFb=false}
@@ -4073,7 +4075,7 @@ function afterFacebook(user){
         rememberGoogleAccount(r.user,subject);say('');afterGoogle(r.user)
       }catch(e){
         const c=e&&e.code||'';
-        if(c==='auth/network-request-failed')say('İnternet BAĞLAntısını kontrol et',3500);
+        if(c==='auth/network-request-failed')say('İnternet bağlantısını kontrol et',3500);
         else if(c==='auth/operation-not-allowed')say('Google girişi Firebase\'de kapalı',4500);
         else say('Google girişi yapılamadı',3500);
         console.warn('google native',e)
@@ -4100,7 +4102,7 @@ function afterFacebook(user){
         if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')say('');
         else if(c==='auth/unauthorized-domain')say('Bu alan adı Firebase\'de yetkili değil',4500);
         else if(c==='auth/operation-not-allowed')say('Google girişi Firebase\'de kapalı',4500);
-        else if(c==='auth/network-request-failed')say('İnternet BAĞLAntısını kontrol et',3500);
+        else if(c==='auth/network-request-failed')say('İnternet bağlantısını kontrol et',3500);
         else say('Google girişi yapılamadı',3500);
         console.warn('google',e)
       }finally{busyG=false}
@@ -5593,7 +5595,7 @@ text-shadow:0 2px 3px #000,0 0 3px #000,0 0 6px rgba(0,0,0,.8);animation:none}
       mealStatus('Meal indirildi ✓');showToast('Meal indirildi! Artık çevrimdışı kullanabilirsin.');
       if(mealOn)hydrateMeal();
       return true
-    }).catch(function(){mealBusy=false;mealStatus('Tekrar dene');showToast('Meal indirilemedi. İnternet BAĞLAntısını kontrol et.');return false})
+    }).catch(function(){mealBusy=false;mealStatus('Tekrar dene');showToast('Meal indirilemedi. İnternet bağlantısını kontrol et.');return false})
   }
   if(mealDownloadBtn)mealDownloadBtn.addEventListener('click',function(){prefetchMeals()});
   if(mealBtn)mealBtn.addEventListener('click',function(){
@@ -7726,7 +7728,7 @@ let AUTHREF=null;function boot(){try{if(db&&AUTHREF){const cu=AUTHREF.currentUse
 async function boot0(){
   if(db)return true;
   if(!ok){msg('Online mod için Firebase ayarı henüz eklenmedi.');return false}
-  try{msg('BAĞLAnıyor…');
+  try{msg('Bağlanıyor…');
     const[A,U,S]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
     const app=A.getApps().length?A.getApp():A.initializeApp(FB),au=U.getAuth(app);AUTHREF=au;F=S;db=S.getFirestore(app);
     await au.authStateReady();if(!au.currentUser)await U.signInAnonymously(au);uid=au.currentUser.uid;
@@ -8750,8 +8752,8 @@ let lastNk='';async function syncPts(){if(!db||!uid)return;const k=fold(nm());if
 setInterval(()=>{if(db)syncPts()},20000);
 window.lbFetch=async()=>{try{if(Date.now()-lastLb<8000)return;lastLb=Date.now();if(!await boot())return;await syncPts();const pp=window.periodPts(),U=F.collection(db,'users');
   const map=(sn,f)=>sn.docs.map(d=>{const x=d.data();return{id:d.id,pid:String(x.pid||''),n:String(x.name||'Oyuncu').slice(0,14),c:+x[f]||0,p:+x.pts||0,op:+x.onp||0,ow:+x.onw||0,av:+x.av||0,me:d.id===uid}}).filter(r=>r.c>0).sort((x,y)=>y.c-x.c).slice(0,10);
-  const R=await Promise.allSettled([F.getDocs(F.query(U,F.orderBy('pts','desc'),F.limit(10))),F.getDocs(F.query(U,F.where('dk','==',pp.dk),F.limit(200))),F.getDocs(F.query(U,F.where('wk','==',pp.wk),F.limit(200)))]);
-  if(R[0].status==='fulfilled')window.__lbRemote=map(R[0].value,'pts');if(R[1].status==='fulfilled')window.__lbRemoteD=map(R[1].value,'dpts');if(R[2].status==='fulfilled')window.__lbRemoteW=map(R[2].value,'wpts');
+  const R=await Promise.allSettled([F.getDocs(F.query(U,F.orderBy('pts','desc'),F.limit(10))),F.getDocs(F.query(U,F.where('dk','==',pp.dk),F.limit(200))),F.getDocs(F.query(U,F.where('wk','==',pp.wk),F.limit(200))),F.getDocs(F.query(U,F.orderBy('onw','desc'),F.limit(10)))]);
+  if(R[0].status==='fulfilled')window.__lbRemote=map(R[0].value,'pts');if(R[1].status==='fulfilled')window.__lbRemoteD=map(R[1].value,'dpts');if(R[2].status==='fulfilled')window.__lbRemoteW=map(R[2].value,'wpts');if(R[3].status==='fulfilled')window.__lbRemoteO=map(R[3].value,'onw');
   R.forEach(r=>{if(r.status==='rejected')console.warn('lb',r.reason)});
   if($('lbm').classList.contains('on')&&typeof showLb==='function')showLb(lbPrev,true)}catch(e){console.warn('lb',e)}};
 /* ===== CANLI LİDERLİK: puan kazanılır kazanılmaz buluta yaz, tablo açıkken anlık dinle ===== */
@@ -8763,7 +8765,8 @@ async function lbLiveStart(){try{if(!await boot())return;const pp=window.periodP
   lbLive=[
     F.onSnapshot(F.query(U,F.orderBy('pts','desc'),F.limit(10)),sn=>{window.__lbRemote=lbMapSn(sn,'pts');lbRepaint()},er),
     F.onSnapshot(F.query(U,F.where('dk','==',pp.dk),F.limit(200)),sn=>{window.__lbRemoteD=lbMapSn(sn,'dpts');lbRepaint()},er),
-    F.onSnapshot(F.query(U,F.where('wk','==',pp.wk),F.limit(200)),sn=>{window.__lbRemoteW=lbMapSn(sn,'wpts');lbRepaint()},er)
+    F.onSnapshot(F.query(U,F.where('wk','==',pp.wk),F.limit(200)),sn=>{window.__lbRemoteW=lbMapSn(sn,'wpts');lbRepaint()},er),
+  F.onSnapshot(F.query(U,F.orderBy('onw','desc'),F.limit(10)),sn=>{window.__lbRemoteO=lbMapSn(sn,'onw');lbRepaint()},er)
   ]}catch(e){console.warn('lb canlı',e)}}
 function lbPtsChanged(){lbRepaint();clearTimeout(lbPushT);lbPushT=setTimeout(async()=>{try{if(!db||!uid){if(localStorage.getItem('islamibilgi_name')&&await boot())await syncPts();return}await syncPts()}catch(e){}},250)}
 (function(){const si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){const r=si.apply(this,arguments);try{if(this===window.localStorage&&(k==='islamibilgi_pts'||k==='ilimJourneyPointsV1'))lbPtsChanged()}catch(e){}return r};
@@ -8844,7 +8847,7 @@ window.__friendSearch=function(inp,btn,out){
       if(k)try{const q=await F.getDocs(F.query(F.collection(db,'users'),F.where('nk','==',k),F.limit(5)));q.forEach(d=>{const nn=String(d.data().name||'');if(fold(nn)===k)list.set(d.id,nn)})}catch(e){console.warn('nk search',e)}
       if(my!==seq)return;
       const own=list.delete(uid);
-      if(!list.size){say(own?'Bu senin kullanıcı adın.':'Bu adda oyuncu bulunamadı.');return}
+      if(!list.size){if(own)say('Bu senin kullanıcı adın.');else{say('');inp.blur();window.__ibNoPlayer()}return}
       say('');inp.blur();
       if(list.size===1){const [fu,name]=[...list][0];found(fu,name);return}
       say('Birden fazla oyuncu bulundu, birini seç:');
@@ -9057,65 +9060,6 @@ if(fmModal)fmModal.addEventListener('click',async e=>{
  window.__onlineClassRealtime={ready,join,setSeat,releaseSeat,ensureRound,claim,answer,leave,beat,now,get uid(){return uid}};
 })();
 </script>
-<script type="module" id="online-class-kasa">
-(()=>{
-const api=window.__onlineClassRealtime,page=document.getElementById('onlineClassPage');
-if(!api||!page)return;
-const DERS=10,MIN=5,DOGRU=10,SERI=5,BONUS=20,BEKLE=120000;
-let seated=false,leaving=false;
-const key=()=>{let n='';try{n=localStorage.getItem('islamibilgi_name')||''}catch(e){}return 'ocKasaV1:'+n};
-const empty=()=>({g:0,n:0,rid:'',t:Date.now()});
-const load=()=>{try{return JSON.parse(localStorage.getItem(key()))||empty()}catch(e){return empty()}};
-const save=k=>{k.t=Date.now();try{localStorage.setItem(key(),JSON.stringify(k))}catch(e){}chip(k)};
-const share=k=>k.n>=MIN?Math.floor(k.g/2):0;
-const pay=g=>{if(g>0&&window.ibAddGold)window.ibAddGold(g)};
-const css=document.createElement('style');
-css.textContent='#ocKasa{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:31;padding:6px 11px;border-radius:20px;border:1.5px solid #ffd966;background:#140f36e6;color:#ffd966;font:900 13px system-ui}#ocMod{position:absolute;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:20px;background:#07081fe6;font-family:system-ui}#ocMod .c{width:100%;max-width:340px;max-height:100%;overflow:auto;padding:20px;border-radius:22px;border:1.5px solid #ffd966;background:linear-gradient(160deg,#3a2a8f,#150f3d);color:#fff;text-align:center}#ocMod h3{margin:0 0 12px;color:#ffd966;font-size:21px}#ocMod p{display:flex;align-items:center;gap:12px;margin:0 0 11px;text-align:left;font-size:14px;line-height:1.35}#ocMod svg{flex:0 0 30px;width:30px;height:30px;fill:none;stroke:#ffd966;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#ocMod button{width:100%;margin-top:6px;padding:13px;border:0;border-radius:14px;background:linear-gradient(#ffe08a,#e0a73a);color:#2a1a00;font:900 16px system-ui}#ocMod button.alt{background:#ffffff1f;color:#fff}';
-document.head.appendChild(css);
-const badge=document.createElement('div');badge.id='ocKasa';page.appendChild(badge);
-function chip(k){badge.textContent='Kasa '+k.g+' · '+k.n+'/'+DERS}
-const ic=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
-const row=(d,t)=>'<p>'+ic(d)+'<span>'+t+'</span></p>';
-function close(){const m=document.getElementById('ocMod');if(m)m.remove()}
-function modal(title,body,btns){close();const m=document.createElement('div');m.id='ocMod';m.setAttribute('role','dialog');m.innerHTML='<div class="c"><h3>'+title+'</h3>'+body+'</div>';
-  btns.forEach(([t,f,c])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=c||'';b.onclick=()=>{close();if(f)f()};m.firstChild.appendChild(b)});page.appendChild(m)}
-function intro(){modal('Derse hoş geldin',
-  row('M3 7h18v13H3zM3 7l3-4h12l3 4M12 11v5','Kazandığın dirhem <b>ders kasasında</b> birikir.')+
-  row('M5 12l4 4L19 6',`Her doğru cevap <b>+${DOGRU}</b>, 3. ve 6. soruda <b>+${SERI}</b> seri bonusu.`)+
-  row('M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',`${DERS} soruyu tamamla: kasanın hepsi <b>+${BONUS}</b> bonus senin.`)+
-  row('M12 3L2 21h20zM12 10v5M12 18h.01',`Erken çıkarsan: ${MIN} sorudan sonra <b>yarısı</b>, önce ise <b>hiçbiri</b>.`)+
-  row('M4 9a12 12 0 0116 0M7 13a8 8 0 0110 0M12 18h.01','Bağlantın koparsa 2 dakika içinde dön, kasan dursun.'),[['Anladım, başla']])}
-function onRound(d){
-  if(!seated||!d||d.status!=='done')return;
-  const k=load();if(k.rid===String(d.roundId))return;
-  k.rid=String(d.roundId);k.n++;
-  if(d.claimUid===api.uid&&d.result==='correct')k.g+=DOGRU;
-  if(k.n===3||k.n===6)k.g+=SERI;
-  if(k.n>=DERS){const g=k.g+BONUS;pay(g);k.g=0;k.n=0;save(k);modal('Ders tamamlandı',row('M5 12l4 4L19 6',`<b>${g} dirhem</b> cüzdanına eklendi.`),[['Devam et']]);return}
-  save(k)}
-window.__onlineClassRealtime={...api,get uid(){return api.uid},
-  async join(g,n,onPlayers,cb){const info=await api.join(g,n,onPlayers,d=>{onRound(d);cb(d)});seated=Number.isInteger(info.seatIndex);return info},
-  async setSeat(...a){const r=await api.setSeat(...a);seated=true;return r},
-  async releaseSeat(){seated=false;return api.releaseSeat()},
-  async leave(){seated=false;const k=load();
-    if(!page.classList.contains('open')){pay(share(k));save({...empty(),rid:k.rid})}else save(k);
-    return api.leave()}};
-document.addEventListener('click',e=>{
-  if(leaving||!e.target.closest||!e.target.closest('#onlineClassBack'))return;
-  const k=load();if(!k.g)return;
-  e.preventDefault();e.stopImmediatePropagation();
-  const s=share(k);
-  modal('Çıkmak istiyor musun?',row('M12 3L2 21h20zM12 10v5M12 18h.01',`Kasanda <b>${k.g} dirhem</b> var. Şimdi çıkarsan <b>${s} dirhem</b> alırsın.`),
-    [['Derste kal'],['Yine de çık',()=>{leaving=true;document.getElementById('onlineClassBack').click();leaving=false},'alt']])},true);
-let was=false;
-new MutationObserver(()=>{const open=page.classList.contains('open');
-  if(open&&!was){let k=load();if(Date.now()-k.t>BEKLE){pay(share(k));k={...empty(),rid:k.rid}}save(k);intro()}
-  else if(!open&&was)close();
-  was=open}).observe(page,{attributes:true,attributeFilter:['class']});
-setInterval(()=>{if(seated&&page.classList.contains('open')&&!document.hidden)save(load())},20000);
-})();
-</script>
-
 <style id="filter-layout-correction">
 /* Oyna > kategori/seviye ekranı: içerik en üstten başlar, butonlar küçük ve yan yana satırlar halinde */
 #sFilter .flt-scroll{padding:calc(3px + env(safe-area-inset-top,0px)) 8px 8px!important;gap:5px!important}
@@ -13711,6 +13655,9 @@ html body #sGizli#sGizli .gk-grid .gk-hi[data-c] .gk-hm b{font-size:clamp(13px,3
 html body #sGizli#sGizli .gk-grid .gk-hi[data-c] .gk-hm small{font-size:11px;margin-top:1px}
 html body #sGizli#sGizli .gk-grid .gk-hi[data-c] .gk-hr.win{position:static;flex:none}
 </style>
+<style id="pfAdd-flat">html body #pfAdd#pfAdd,html body #pfAdd#pfAdd *{text-shadow:none!important;-webkit-text-stroke:0!important}</style>
+<style id="pfAdd-flat2">html body #friendsManageModal#friendsManageModal#friendsManageModal#friendsManageModal .pfsoc #pfAdd,html body #friendsManageModal#friendsManageModal#friendsManageModal#friendsManageModal .pfsoc #pfAdd:before,html body #friendsManageModal#friendsManageModal#friendsManageModal#friendsManageModal .pfsoc #pfAdd:after{text-shadow:none!important;-webkit-text-stroke:0!important}</style>
+<script id="ib-noplayer">window.__ibNoPlayer=function(){var t=document.getElementById('ibNoPl');if(!t){t=document.createElement('div');t.id='ibNoPl';t.setAttribute('role','alert');t.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;max-width:85%;width:max-content;padding:16px 24px;border-radius:18px;border:2px solid #ffd966;background:#1d1553;color:#fff;font:900 17px Nunito,system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px #000a;pointer-events:none';document.body.appendChild(t)}t.textContent='Oyuncu bulunamadı';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},2200)};</script>
 </body>
 </html><style>
 /* Eski sürümden aktarılan Molla ve Cemaat joker tasarımı */

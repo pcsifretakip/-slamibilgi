@@ -4662,24 +4662,28 @@ html body #quranShopScreen::before,html body #quranShopScreen::after{content:non
     <p class="gs-lead">İhtiyacın olan her şey burada!</p>
     <div class="gs-grid">
     <article class="gs-card" style="--a:#3fe0d0;--b:#14607a">
-      <div class="gs-art"><img data-joker-asset="feraset" alt=""><span class="gs-own" title="Envanter"><b id="qsOwnF">0</b></span></div>
+      <span class="gs-own" title="Envanter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg><b id="qsOwnF">0</b></span>
+      <div class="gs-art"><img data-joker-asset="feraset" alt=""></div>
       <h2 class="gs-name">Feraset</h2><p class="gs-desc">2 yanlış şıkkı eler</p>
-      <button class="gs-buy" data-buy="feraset" aria-label="Feraset satın al, 30 dirhem"><img data-shared-dirhem alt=""><b>30</b></button>
+      <button class="gs-buy" data-buy="feraset" aria-label="Feraset satın al, 20 dirhem"><img data-shared-dirhem alt=""><b>20</b></button>
     </article>
     <article class="gs-card" style="--a:#b58cff;--b:#4a2a99">
-      <div class="gs-art"><img data-joker-asset="seyirci" alt=""><span class="gs-own" title="Envanter"><b id="qsOwnS">0</b></span></div>
+      <span class="gs-own" title="Envanter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 3 6"/></svg><b id="qsOwnS">0</b></span>
+      <div class="gs-art"><img data-joker-asset="seyirci" alt=""></div>
       <h2 class="gs-name">Cemaate Sor</h2><p class="gs-desc">Cemaatin oylarını gösterir</p>
-      <button class="gs-buy" data-buy="seyirci" aria-label="Cemaate Sor satın al, 40 dirhem"><img data-shared-dirhem alt=""><b>40</b></button>
+      <button class="gs-buy" data-buy="seyirci" aria-label="Cemaate Sor satın al, 30 dirhem"><img data-shared-dirhem alt=""><b>30</b></button>
     </article>
     <article class="gs-card" style="--a:#ff9a5c;--b:#9a3a1a">
-      <div class="gs-art"><img data-joker-asset="ciftcevap" alt=""><span class="gs-own" title="Envanter"><b id="qsOwnD">0</b></span></div>
+      <span class="gs-own" title="Envanter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 13 4 4 8-9M11 16l1 1 9-10"/></svg><b id="qsOwnD">0</b></span>
+      <div class="gs-art"><img data-joker-asset="ciftcevap" alt=""></div>
       <h2 class="gs-name">Çift Cevap</h2><p class="gs-desc">Yanlışta 2. cevap hakkı</p>
-      <button class="gs-buy" data-buy="ciftcevap" aria-label="Çift Cevap satın al, 60 dirhem"><img data-shared-dirhem alt=""><b>60</b></button>
+      <button class="gs-buy" data-buy="ciftcevap" aria-label="Çift Cevap satın al, 25 dirhem"><img data-shared-dirhem alt=""><b>25</b></button>
     </article>
     <article class="gs-card" style="--a:#ffd36a;--b:#8a5a12">
-      <div class="gs-art"><img data-joker-asset="molla" alt=""><span class="gs-own" title="Envanter"><b id="qsOwnM">0</b></span></div>
+      <span class="gs-own" title="Envanter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1v14"/></svg><b id="qsOwnM">0</b></span>
+      <div class="gs-art"><img data-joker-asset="molla" alt=""></div>
       <h2 class="gs-name">Mollaya Sor</h2><p class="gs-desc">Doğru cevabı söyler</p>
-      <button class="gs-buy" data-buy="molla" aria-label="Mollaya Sor satın al, 80 dirhem"><img data-shared-dirhem alt=""><b>80</b></button>
+      <button class="gs-buy" data-buy="molla" aria-label="Mollaya Sor satın al, 40 dirhem"><img data-shared-dirhem alt=""><b>40</b></button>
     </article>
     </div>
     <div class="gs-msg" id="qsMessage" role="status" aria-live="polite"></div><div class="gs-veil" id="qsVeil" aria-hidden="true"></div>
@@ -4695,7 +4699,7 @@ function fx(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)
 function msg(x){var m=document.getElementById('qsMessage');if(x)m.textContent=x;clearTimeout(t);t=setTimeout(function(){m.textContent=''},2600)}
 s.addEventListener('click',function(e){var b=e.target.closest('[data-buy]');if(b){before[b.dataset.buy]=n(b.dataset.buy);var q0=document.getElementById('qsDirhems');before._w=q0?(parseInt(q0.dataset.t||q0.textContent,10)||0):0}},true);
 s.addEventListener('click',function(e){var b=e.target.closest('[data-buy]'),c=e.target.closest('.gs-card');
- if(b){fx(c,'gs-pop');if(n(b.dataset.buy)>before[b.dataset.buy]){var p=document.createElement('span');p.className='gs-plus';p.textContent='+1';c.querySelector('.gs-art').appendChild(p);setTimeout(function(){p.remove()},900);var pr={feraset:30,seyirci:40,molla:80,ciftcevap:60}[b.dataset.buy],w=s.querySelector('.gs-wallet');try{if(typeof playDirhemSound==='function')playDirhemSound();else{dirhemAudio.currentTime=0;var pp=dirhemAudio.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){}var q=document.getElementById('qsDirhems'),nv=q?(parseInt(q.textContent,10)||0):0,ov=before._w||0;if(q&&ov>nv){if(q._r)cancelAnimationFrame(q._r);q.dataset.t=nv;q.textContent=ov;var t0=performance.now();(function st(t){var k=Math.min(1,(t-t0)/650);q.textContent=Math.round(ov+(nv-ov)*k);if(k<1)q._r=requestAnimationFrame(st);else{delete q.dataset.t;q._r=0}})(t0)}if(w&&pr){fx(w,'gs-wpulse');var m=document.createElement('span');m.className='gs-minus';m.textContent='-'+pr;w.appendChild(m);setTimeout(function(){m.remove()},2300)}}msg()}
+ if(b){fx(c,'gs-pop');if(n(b.dataset.buy)>before[b.dataset.buy]){var p=document.createElement('span');p.className='gs-plus';p.textContent='+1';c.querySelector('.gs-art').appendChild(p);setTimeout(function(){p.remove()},900);var pr={feraset:20,seyirci:30,molla:40,ciftcevap:25}[b.dataset.buy],w=s.querySelector('.gs-wallet');try{if(typeof playDirhemSound==='function')playDirhemSound();else{dirhemAudio.currentTime=0;var pp=dirhemAudio.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){}var q=document.getElementById('qsDirhems'),nv=q?(parseInt(q.textContent,10)||0):0,ov=before._w||0;if(q&&ov>nv){if(q._r)cancelAnimationFrame(q._r);q.dataset.t=nv;q.textContent=ov;var t0=performance.now();(function st(t){var k=Math.min(1,(t-t0)/650);q.textContent=Math.round(ov+(nv-ov)*k);if(k<1)q._r=requestAnimationFrame(st);else{delete q.dataset.t;q._r=0}})(t0)}if(w&&pr){fx(w,'gs-wpulse');var m=document.createElement('span');m.className='gs-minus';m.textContent='-'+pr;w.appendChild(m);setTimeout(function(){m.remove()},2300)}}msg()}
  else if(c&&c.querySelector('.gs-buy:disabled')){fx(s.querySelector('.gs-wallet'),'gs-shake');msg('Yeterli dirhem yok. Soruları doğru cevaplayarak dirhem kazanabilirsin.')}});
 })();
 </script>
@@ -4729,7 +4733,7 @@ s.addEventListener('click',function(e){var b=e.target.closest('[data-buy]'),c=e.
   function inv(){try{let x=JSON.parse(localStorage.getItem(INV_KEY)||'{}');return {feraset:Math.max(0,+x.feraset||0),seyirci:Math.max(0,+x.seyirci||0),molla:Math.max(0,+x.molla||0),ciftcevap:Math.max(0,+x.ciftcevap||0)}}catch(e){return {feraset:0,seyirci:0,molla:0,ciftcevap:0}}}
   function saveInv(x){try{localStorage.setItem(INV_KEY,JSON.stringify(x))}catch(e){};refreshInventory()}
   function earned(){try{let x=JSON.parse(localStorage.getItem(EARNED_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
-  function refreshWallet(){if($('qgDirhems'))$('qgDirhems').textContent=wallet();if($('qsDirhems'))$('qsDirhems').textContent=wallet();if(shop){shop.querySelectorAll('[data-buy]').forEach(b=>{let price={feraset:30,seyirci:40,molla:80,ciftcevap:60}[b.dataset.buy];b.disabled=wallet()<price})}}
+  function refreshWallet(){if($('qgDirhems'))$('qgDirhems').textContent=wallet();if($('qsDirhems'))$('qsDirhems').textContent=wallet();if(shop){shop.querySelectorAll('[data-buy]').forEach(b=>{let price={feraset:20,seyirci:30,molla:40,ciftcevap:25}[b.dataset.buy];b.disabled=wallet()<price})}}
   function refreshInventory(){let x=inv();$('qgCountF').textContent=x.feraset;$('qgCountS').textContent=x.seyirci;$('qgCountM').textContent=x.molla;if($('qgCountD'))$('qgCountD').textContent=x.ciftcevap;$('qsOwnF').textContent=x.feraset;$('qsOwnS').textContent=x.seyirci;$('qsOwnM').textContent=x.molla;if($('qsOwnD'))$('qsOwnD').textContent=x.ciftcevap;$('qgFeraset').disabled=x.feraset<1||answered;$('qgAudienceBtn').disabled=x.seyirci<1||answered||audienceUsed;$('qgMolla').disabled=x.molla<1||answered||mollaUsed;if($('qgDouble'))$('qgDouble').disabled=x.ciftcevap<1||answered||doubleActive}
   function hideScreens(){qscreen.classList.remove('active');shop.classList.remove('active');qscreen.setAttribute('aria-hidden','true');shop.setAttribute('aria-hidden','true');document.body.style.overflow=''}
   function openQuran(){pendingDirhems=0;pendingEarned=[];if(categoryModal){categoryModal.classList.remove('is-open');categoryModal.setAttribute('aria-hidden','true')}shop.classList.remove('active');shop.setAttribute('aria-hidden','true');qscreen.classList.add('active');qscreen.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{index=Math.max(0,Math.min(99,parseInt(localStorage.getItem(PROGRESS_KEY)||'0',10)||0))}catch(e){index=0}renderQuestion()}
@@ -4767,7 +4771,7 @@ s.addEventListener('click',function(e){var b=e.target.closest('[data-buy]'),c=e.
   $('qgBack').addEventListener('click',()=>{pendingDirhems=0;pendingEarned=[];qscreen.classList.remove('active');qscreen.setAttribute('aria-hidden','true');document.body.style.overflow='';if(categoryModal){categoryModal.classList.add('is-open');categoryModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}});
   $('qsBack').addEventListener('click',closeShop);
   $('qgOpenShop').addEventListener('click',openShop);
-  shop.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>{let kind=b.dataset.buy,price={feraset:30,seyirci:40,molla:80,ciftcevap:60}[kind];if(wallet()<price){$('qsMessage').textContent='Yeterli dirhem yok. Soruları doğru cevaplayarak dirhem kazanabilirsin.';return}setWallet(wallet()-price);let x=inv();const _jb=x[kind];x[kind]++;saveInv(x);try{window.ibJokerGainFx(kind,_jb,x[kind])}catch(_e){}$('qsMessage').textContent='Satın alındı! '+({feraset:'Feraset',seyirci:'Seyirciye Sor',molla:'Mollaya Sor',ciftcevap:'Çift Cevap'}[kind])+' envanterine eklendi.';refreshWallet();refreshInventory()}));
+  shop.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>{let kind=b.dataset.buy,price={feraset:20,seyirci:30,molla:40,ciftcevap:25}[kind];if(wallet()<price){$('qsMessage').textContent='Yeterli dirhem yok. Soruları doğru cevaplayarak dirhem kazanabilirsin.';return}setWallet(wallet()-price);let x=inv();const _jb=x[kind];x[kind]++;saveInv(x);try{window.ibJokerGainFx(kind,_jb,x[kind])}catch(_e){}$('qsMessage').textContent='Satın alındı! '+({feraset:'Feraset',seyirci:'Seyirciye Sor',molla:'Mollaya Sor',ciftcevap:'Çift Cevap'}[kind])+' envanterine eklendi.';refreshWallet();refreshInventory()}));
   // Kategoriler şimdilik kapalı: tıklanınca ekranın ortasında kısa bildirim göster.
   const categoriesToast=document.createElement('div');
   categoriesToast.id='categoriesComingSoonToast';
@@ -4842,7 +4846,7 @@ s.addEventListener('click',function(e){var b=e.target.closest('[data-buy]'),c=e.
 (function(){
   var KEY='islamQuizJokersV1',WK='islamQuizWalletV1',FLAG='islamQuizStarterJokersV1';
   var map={l5:'feraset',la:'seyirci',lp:'molla',l2:'ciftcevap'};
-  var price={feraset:30,seyirci:40,molla:80,ciftcevap:60};
+  var price={feraset:20,seyirci:30,molla:40,ciftcevap:25};
   var names={feraset:'Feraset',seyirci:'Cemaate Sor',molla:'Mollaya Sor',ciftcevap:'Çift Cevap'};
   var mem={feraset:0,seyirci:0,molla:0,ciftcevap:0},memW=0;
   function inv(){try{var x=JSON.parse(localStorage.getItem(KEY)||'{}');return{feraset:Math.max(0,+x.feraset||0),seyirci:Math.max(0,+x.seyirci||0),molla:Math.max(0,+x.molla||0),ciftcevap:Math.max(0,+x.ciftcevap||0)}}catch(e){return{feraset:mem.feraset,seyirci:mem.seyirci,molla:mem.molla,ciftcevap:mem.ciftcevap}}}
@@ -7230,7 +7234,7 @@ const countdownSound=new Audio('d0dd6b6912.mp3');
 countdownSound.preload='auto';window.__countdownSound=countdownSound;
 function stop(){if(timer){clearInterval(timer);timer=null}try{countdownSound.pause();countdownSound.currentTime=0}catch(e){}}
 const INVKEY='islamQuizJokersV1';
-const jokerPrices={feraset:30,seyirci:40,molla:80,ciftcevap:60};
+const jokerPrices={feraset:20,seyirci:30,molla:40,ciftcevap:25};
 const jokerNames={feraset:'Feraset',seyirci:'Cemaatin Cevabı',molla:'Mollaya Sor',ciftcevap:'Çift Cevap'};
 function inventory(){try{const x=JSON.parse(localStorage.getItem(INVKEY)||'{}');return{feraset:Math.max(0,+x.feraset||0),seyirci:Math.max(0,+x.seyirci||0),molla:Math.max(0,+x.molla||0),ciftcevap:Math.max(0,+x.ciftcevap||0)}}catch(e){return{feraset:0,seyirci:0,molla:0,ciftcevap:0}}}
 function saveInventory(x){try{localStorage.setItem(INVKEY,JSON.stringify(x))}catch(e){}}
@@ -14740,7 +14744,7 @@ window.EXTRA_DAILY_QUESTIONS=(Array.isArray(window.EXTRA_DAILY_QUESTIONS)?window
     ask();return true}
   function close(){sess++;closeJm(true);hideGo();hideCfm();pendingNext=false;hideBank();clearInterval(tmr);clearTimeout(fbTimer);stopCd();Array.prototype.forEach.call(document.querySelectorAll('.dp-fly'),function(n){n.remove()});$('dpFb').classList.remove('on');$('dpAnswerReveal').classList.remove('on');$('dpExit').classList.remove('on');$('dailyPlay').classList.remove('on')}
   /* ---- Jokerler (ana oyundaki stok + fiyatlarla aynı: islamQuizJokersV1) ---- */
-  var JK='islamQuizJokersV1',JP={feraset:30,seyirci:40,molla:80,ciftcevap:60},JN={feraset:'Feraset',seyirci:'Cemaate Sor',molla:'Mollaya Sor',ciftcevap:'Çift Cevap'},JSEL={feraset:'#l5 img',seyirci:'#la img',molla:'#lp img',ciftcevap:'#l2 img'};
+  var JK='islamQuizJokersV1',JP={feraset:20,seyirci:30,molla:40,ciftcevap:25},JN={feraset:'Feraset',seyirci:'Cemaate Sor',molla:'Mollaya Sor',ciftcevap:'Çift Cevap'},JSEL={feraset:'#l5 img',seyirci:'#la img',molla:'#lp img',ciftcevap:'#l2 img'};
   function jInv(){try{var x=JSON.parse(localStorage.getItem(JK)||'{}');return{feraset:Math.max(0,+x.feraset||0),seyirci:Math.max(0,+x.seyirci||0),molla:Math.max(0,+x.molla||0),ciftcevap:Math.max(0,+x.ciftcevap||0)}}catch(e){return{feraset:0,seyirci:0,molla:0,ciftcevap:0}}}
   function jSave(x){try{localStorage.setItem(JK,JSON.stringify(x))}catch(e){}}
   function setJokerImgs(){Object.keys(JSEL).forEach(function(k){var s=document.querySelector(JSEL[k]),im=document.querySelector('#dpJ [data-j="'+k+'"] img');if(im&&s&&s.src&&im.src!==s.src)im.src=s.src})}
@@ -28826,3 +28830,10 @@ window.ibDailyGo=function(ref){var old=document.getElementById('ibDaily');if(old
 setInterval(tick,1000);
 })();
 </script>
+
+<style id="ib-own-badge">
+html body #quranShopScreen#quranShopScreen .gs-card{position:relative!important}
+html body #quranShopScreen#quranShopScreen .gs-card>.gs-own{position:absolute!important;top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;width:auto!important;height:32px!important;display:flex!important;align-items:center;gap:5px;padding:0 10px!important;box-sizing:border-box;border-radius:16px!important;border:2px solid #fff!important;background:linear-gradient(180deg,var(--a),var(--b))!important;box-shadow:0 3px 8px #0007!important;z-index:3}
+html body #quranShopScreen#quranShopScreen .gs-own svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html body #quranShopScreen#quranShopScreen .gs-own b{color:#fff!important;font-size:16px!important;font-weight:900!important;text-shadow:0 1px 2px #000a}
+</style>

@@ -6811,8 +6811,8 @@ const now=Date.now();let ts=+localStorage.getItem(ILIM_TS)||0;
 if(n<3){if(!ts||ts>now){ts=now}const k=Math.floor((now-ts)/ILIM_REGEN);if(k>0){n=Math.min(3,n+k);ts+=k*ILIM_REGEN;localStorage.setItem(ILIM_LIVES_KEY,String(n))}localStorage.setItem(ILIM_TS,String(ts))}
 return n}catch(e){return 3}}
 function saveIlimLives(){try{const v=Math.max(0,Math.min(3,lives)),old=savedIlimLives();if(old>=3&&v<3)localStorage.setItem(ILIM_TS,String(Date.now()));localStorage.setItem(ILIM_LIVES_KEY,String(v))}catch(e){}}
-setInterval(function(){const el=document.getElementById('ilimCd');if(!el)return;if(savedIlimLives()>0){el.textContent='Canın doldu! Ana sayfaya dönüp devam edebilirsin.';return}
-const t=+localStorage.getItem(ILIM_TS)||Date.now(),sn=Math.max(0,Math.ceil((t+ILIM_REGEN-Date.now())/1000));el.textContent='1 can için kalan süre: '+String(Math.floor(sn/60)).padStart(2,'0')+':'+String(sn%60).padStart(2,'0')},500);
+setInterval(function(){const el=document.getElementById('ilimCd');if(!el)return;if(savedIlimLives()>0){el.textContent='Canın doldu!';el.previousElementSibling.textContent='Ana sayfaya dön';return}
+const t=+localStorage.getItem(ILIM_TS)||Date.now(),sn=Math.max(0,Math.ceil((t+ILIM_REGEN-Date.now())/1000));el.textContent=String(Math.floor(sn/60)).padStart(2,'0')+':'+String(sn%60).padStart(2,'0')},500);
 let lives=savedIlimLives(),adsRound=0;
 const MAX_ROUND_ADS=3,AD_DAY_MAX=5,ADK='ilimAdJokerDayV1';
 function adToday(){try{const x=JSON.parse(localStorage.getItem(ADK)||'{}');const d=new Date().toISOString().slice(0,10);return x.d===d?(x.n||0):0}catch(e){return 0}}
@@ -6858,7 +6858,7 @@ function irGameOver(n,o,parent){
  const PLAY=sq('#1d63c9','<path d="M12 8.5v15l12-7.5z" fill="#fff"/>');
  const NEW=sq('#0e3f91','<path d="M13 9h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8M7 16h11M14.5 12.5 18 16l-3.5 3.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
  const X='<svg class="go-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6l20 20M26 6L6 26" stroke="#ef3340" stroke-width="7" stroke-linecap="round"/></svg>';
- let h='<div class="go-card"><div class="go-kdl">'+(window.kdlSvg?kdlSvg('off')+kdlSvg('off')+kdlSvg('off'):'')+'</div><div class="go-sub">Bu turda '+n+' doğru yaptın. Kazandığın ilim puanları duruyor.'+' <b id="ilimCd"></b></div><div class="go-btns">';
+ let h='<div class="go-card"><div class="ib-hearts" role="img" aria-label="0 can"><svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg><svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg><svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg></div><div class="ib-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>1 can için kalan süre</span><b id="ilimCd">--:--</b></div><div class="go-sub">Bu turda '+n+' doğru yaptın. Kazandığın ilim puanları duruyor.'+'</div><div class="go-btns">';
  if(o.ad)h+='<button type="button" class="go-b go-ad" data-k="ad">'+PLAY+'<span>Reklam izle · 3 hakla devam et</span></button>';
  if(o.wrong)h+='<button type="button" class="go-b go-wr" data-k="wrong">'+X+'<span>Yanlışlarımı gör ('+o.wrongN+')</span></button>';
  h+='</div><button type="button" class="go-home" data-k="home" aria-label="Ana Sayfa"></button></div>';
@@ -14716,13 +14716,14 @@ window.EXTRA_DAILY_QUESTIONS=(Array.isArray(window.EXTRA_DAILY_QUESTIONS)?window
     var box=$('dpGoBtns'),bal=num(WK);
     $('dpGoP').innerHTML='Bu oyunda <b>'+rightN+'</b> doğru yaptın. Kazandığın dirhemler hesabında duruyor. Kaldığın yerden devam edebilirsin.';
     box.innerHTML='';
+    if(window.ibDailyGo)window.ibDailyGo($('dpGoP'));
     function mk(cls,html,fn){var b=document.createElement('button');b.type='button';b.className='dp-btn show '+cls;b.innerHTML=html;b.onclick=fn;box.appendChild(b);return b}
-    if(window.__adReward)mk('blue','📺 Reklam izle · devam et',function(){window.__adReward(function(){continueGame()},function(){},$('dailyPlay'))});
+    if(window.__adReward)mk('blue','<i class="ib-bi ib-play"></i>Reklam izle · devam et',function(){window.__adReward(function(){continueGame()},function(){},$('dailyPlay'))});
     mk(bal<CONT?'dim':'','<img class="dp-dirhem" alt="" src="'+esc(dirhemSrc())+'">'+CONT+' dirhem ile devam et'+(bal<CONT?' <small>(Bakiye: '+bal+')</small>':''),function(){
       if(num(WK)<CONT){$('dpGoP').innerHTML='<b>Yeterli dirhem yok.</b> Bakiyen: '+num(WK)+' dirhem. Reklam izleyerek devam edebilirsin.';return}
       add(WK,-CONT);continueGame()});
-    if(wrongs.length)mk('glass','❌ Yanlışlarımı gör ('+wrongs.length+')',showWrongs);
-    mk('red','🏠 Ana sayfa',function(){hideGo();close()});
+    if(wrongs.length)mk('glass','<i class="ib-bi ib-x"></i>Yanlışlarımı gör ('+wrongs.length+')',showWrongs);
+    mk('red','<i class="ib-bi ib-home"></i>Ana sayfa',function(){hideGo();close()});
     $('dpGo').classList.add('on')}
   function gameOver(){
     clearInterval(tmr);stopCd();
@@ -28765,18 +28766,63 @@ button:active:not(:disabled){opacity:.75}
 </style>
 
 <style id="offline-lock-css">
-html.ib-off .c-online,html.ib-off .c-rank,html.ib-off #bOnline,html.ib-off .hc-online,html.ib-off #bLbL,html.ib-off #bLb,html.ib-off .hc-rank-card,html.ib-off #onlineClassBtn,html.ib-off .nh-it[aria-label="Online Sınıf"]{filter:grayscale(1) brightness(.6)!important}
-#ibNetToast{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2147483647;background:#1d1d24;color:#fff;border:1px solid #777;border-radius:12px;padding:12px;text-align:center;font:600 15px/1.35 sans-serif;pointer-events:none;display:none}
+html.ib-off .c-online,html.ib-off .c-rank,html.ib-off #bOnline,html.ib-off .hc-online,html.ib-off #bLbL,html.ib-off #bLb,html.ib-off .hc-rank-card,html.ib-off #onlineClassBtn,html.ib-off .nh-it[aria-label="Online Sınıf"],html.ib-off .nh-it[aria-label="En Yakın Camiler"],html.ib-off #openMosques{filter:grayscale(1) brightness(.6)!important}
+#ibNetToast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78vw,320px);box-sizing:border-box;z-index:2147483647;background:#1d1d24;color:#fff;border:1px solid #777;border-radius:18px;padding:24px 18px;flex-direction:column;align-items:center;gap:14px;text-align:center;font:600 16px/1.4 sans-serif;pointer-events:none;display:none}
+#ibNetToast svg{width:56px;height:56px;color:#ffcf5a}
+html i.ib-wifi.ib-wifi{position:absolute!important;top:6px!important;right:8px!important;left:auto!important;bottom:auto!important;width:26px!important;height:26px!important;border-radius:50%;background:#fff;color:#000;display:flex!important;align-items:center;justify-content:center;z-index:5;pointer-events:none}
+i.ib-wifi svg{width:18px!important;height:18px!important}
 </style>
 <script id="offline-lock-js">
 (function(){
-var LOCK='.c-online,.c-rank,#bOnline,.hc-online,#bLbL,#bLb,.hc-rank-card,#onlineClassBtn,.nh-it[aria-label="Online Sınıf"]',tm;
-window.ibNetToast=function(m){var t=document.getElementById('ibNetToast');if(!t){t=document.createElement('div');t.id='ibNetToast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(tm);tm=setTimeout(function(){t.style.display='none'},2600)};
+var LOCK='.c-online,.c-rank,#bOnline,.hc-online,#bLbL,#bLb,.hc-rank-card,#onlineClassBtn,.nh-it[aria-label="Online Sınıf"],.nh-it[aria-label="En Yakın Camiler"],#openMosques',tm;
+var WIFI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16.2a5 5 0 0 1 6 0M12 20h.01M3 3l18 18"/></svg>';
+function badges(){var off=!navigator.onLine;document.querySelectorAll(LOCK).forEach(function(el){var b=el.querySelector('i.ib-wifi');if(off&&!b){if(getComputedStyle(el).position==='static')el.style.position='relative';b=document.createElement('i');b.className='ib-wifi';b.innerHTML=WIFI;el.appendChild(b)}else if(!off&&b)b.remove()})}
+setInterval(badges,700);
+window.ibNetToast=function(m){var t=document.getElementById('ibNetToast');if(!t){t=document.createElement('div');t.id='ibNetToast';t.setAttribute('role','status');document.body.appendChild(t)}t.innerHTML=WIFI+'<div></div>';t.lastChild.textContent=m;t.style.display='flex';clearTimeout(tm);tm=setTimeout(function(){t.style.display='none'},2600)};
 function stop(e){if(navigator.onLine||!e.target.closest||!e.target.closest(LOCK))return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopImmediatePropagation();window.ibNetToast('Bu bölüm için internete bağlanmalısın.')}
 window.addEventListener('click',stop,true);window.addEventListener('keydown',stop,true);
-function paint(){document.documentElement.classList.toggle('ib-off',!navigator.onLine)}
+function paint(){document.documentElement.classList.toggle('ib-off',!navigator.onLine);if(document.body)badges()}
 window.addEventListener('offline',paint);
 window.addEventListener('online',function(){paint();setTimeout(function(){if(window.lbFetch)window.lbFetch()},1500)});
 paint();
+})();
+</script>
+
+<style id="ib-go-icons">
+#irGoModal .ib-hearts{display:flex;justify-content:center;gap:14px;margin:12px 0}
+#irGoModal .ib-hearts svg{width:52px;height:52px;fill:#4a3a86;stroke:#b9a8ff;stroke-width:1.5}
+#irGoModal .ib-hearts .ib-cr{fill:none}
+#irGoModal .ib-time{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 12px;padding:12px;border-radius:16px;background:rgba(0,0,0,.25);color:#f1ebff;font-size:14px;font-weight:700}
+#irGoModal .ib-time svg{width:32px;height:32px;fill:none;stroke:#ffe184;stroke-width:2;stroke-linecap:round}
+#irGoModal .ib-time b{font-size:30px;color:#ffe184;font-variant-numeric:tabular-nums}
+html body #irGoModal#irGoModal .go-ad span:before,html body #irGoModal#irGoModal .go-wr span:before{content:''!important;display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:-4px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+html body #irGoModal#irGoModal .go-ad{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v14H3zM10 9l5 3-5 3z'/%3E%3C/svg%3E")}
+html body #irGoModal#irGoModal .go-wr{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")}
+</style>
+<style id="ib-go-home-icon">
+html body #irGoModal#irGoModal#irGoModal .go-home:before{content:'Ana sayfa'!important}
+html body #irGoModal#irGoModal .go-home:after{content:''!important;display:inline-block!important;position:static!important;order:-1;width:20px!important;height:20px!important;margin-right:8px;vertical-align:-4px;background:#fff!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11 12 3l9 8v10h-6v-6H9v6H3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11 12 3l9 8v10h-6v-6H9v6H3z'/%3E%3C/svg%3E") center/contain no-repeat}
+html body #irGoModal#irGoModal .go-home{display:flex!important;align-items:center;justify-content:center}
+</style>
+
+<style id="ib-daily-go">
+.ib-bi{display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.ib-bi.ib-play{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4l14 8-14 8z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4l14 8-14 8z'/%3E%3C/svg%3E")}
+.ib-bi.ib-x{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z'/%3E%3C/svg%3E")}
+.ib-bi.ib-home{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11 12 3l9 8v10h-6v-6H9v6H3z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11 12 3l9 8v10h-6v-6H9v6H3z'/%3E%3C/svg%3E")}
+#ibDaily{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 12px;color:#f1ebff}
+#ibDaily .h{display:flex;gap:14px}
+#ibDaily svg{width:48px;height:48px;fill:#4a3a86;stroke:#b9a8ff;stroke-width:1.5}
+#ibDaily .ib-cr{fill:none}
+#ibDaily .t{align-self:stretch;text-align:center;padding:12px;border-radius:16px;background:rgba(0,0,0,.25);font-weight:700;font-size:14px}
+#ibDaily b{display:block;font-size:30px;color:#ffe184;font-variant-numeric:tabular-nums}
+</style>
+<script id="ib-daily-go-js">
+(function(){
+var H='<svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg>',day='';
+function tick(){var b=document.getElementById('ibDailyCd');if(!b)return;var n=new Date();if(n.toDateString()!==day){b.previousSibling.textContent='Canların yenilendi';b.textContent='Ana sayfaya dön';return}
+var s=Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000);b.textContent=[s/3600,s%3600/60,s%60].map(function(v){return String(Math.floor(v)).padStart(2,'0')}).join(':')}
+window.ibDailyGo=function(ref){var old=document.getElementById('ibDaily');if(old)old.remove();day=new Date().toDateString();var d=document.createElement('div');d.id='ibDaily';d.innerHTML='<div class="h" role="img" aria-label="0 can">'+H+H+H+'</div><div class="t"><span>Canların yenilenmesine</span><b id="ibDailyCd"></b></div>';ref.parentNode.insertBefore(d,ref);tick()};
+setInterval(tick,1000);
 })();
 </script>

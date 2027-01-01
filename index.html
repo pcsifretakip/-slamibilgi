@@ -1583,11 +1583,26 @@ html body #frm#frm.lbm.lbm .frp .frtg{grid-template-columns:repeat(5,minmax(0,1f
   var D=NET.D,db=NET.db,R=function(p){return D.ref(db,RP+p)};
   NET.un.push(D.onValue(D.ref(db,'.info/serverTimeOffset'),function(s){NET.off=s.val()||0}));
   NET.un.push(D.onValue(R('seats'),function(s){NET.seatOwner=s.val()||{};cleanStale();draw()}));
-  NET.un.push(D.onValue(R('players'),function(s){NET.pl=s.val()||{};refreshBar();applySeats();updBtn()}));
+  NET.un.push(D.onValue(R('players'),function(s){NET.pl=s.val()||{};refreshBar();applySeats();updBtn();hosGeldin()}));
   NET.un.push(D.onValue(R('host'),function(s){NET.hostId=s.val();var was=NET.isHost;NET.isHost=NET.hostId===NET.uid;if(NET.isHost&&!was)hostNext();if(!NET.hostId&&chosen)tryHost()}));
   NET.un.push(D.onValue(R('state'),function(s){NET.st=s.val()||{};hostOnState();render();refreshBar()}));
  }
- function detach(){NET.un.forEach(function(f){try{f()}catch(e){}});NET.un=[];NET.att=false;NET.pl={};NET.seatOwner={};NET.st={};NET.rk=''}
+ var gSeen=null,gQ=[],gT=null;
+ function gShow(){
+  if(gT||!gQ.length)return;
+  var e=document.createElement('div');e.id='ocGreet';e.setAttribute('role','status');e.textContent='Sınıfa hayırlı geldiniz '+gQ.shift();
+  e.style.cssText='position:absolute;z-index:60;left:50%;top:calc(48px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:max-content;max-width:90%;box-sizing:border-box;padding:10px 18px;border:2px solid #ffde9d;border-radius:18px;background:#0d0922f2;color:#ffe9a8;font:900 15px/1.3 Nunito,system-ui,sans-serif;text-align:center;pointer-events:none';
+  page.appendChild(e);gT=setTimeout(function(){e.remove();gT=null;gShow()},3000);
+ }
+ function hosGeldin(){
+  var ids=Object.keys(NET.pl);
+  if(!gSeen){gSeen={};ids.forEach(function(u){if(u!==NET.uid)gSeen[u]=1})}
+  Object.keys(gSeen).forEach(function(u){if(!NET.pl[u])delete gSeen[u]});
+  ids.forEach(function(u){if(!gSeen[u]){gSeen[u]=1;gQ.push(NET.pl[u].n||'Oyuncu')}});
+  gShow();
+ }
+ function gStop(){gSeen=null;gQ=[];clearTimeout(gT);gT=null;var e=document.getElementById('ocGreet');if(e)e.remove()}
+ function detach(){gStop();NET.un.forEach(function(f){try{f()}catch(e){}});NET.un=[];NET.att=false;NET.pl={};NET.seatOwner={};NET.st={};NET.rk=''}
  async function tryHost(){
   var D=NET.D,r=D.ref(NET.db,RP+'host');
   try{var x=await D.runTransaction(r,function(c){return c===null?NET.uid:undefined});if(x.committed)D.onDisconnect(r).remove()}catch(e){}
@@ -7855,6 +7870,7 @@ window.__ibWipe=async function(){
     (async()=>{const reqs=await Promise.all(['from','to'].map(field=>F.getDocs(F.query(F.collection(D0,'friendReqs'),F.where(field,'==',U0)))));const m=new Map();reqs.forEach(sn=>sn.docs.forEach(d=>m.set(d.ref.path,d.ref)));await Promise.all([...m.values()].map(ref=>F.deleteDoc(ref)))})()
   ]);
   await Promise.all([F.deleteDoc(F.doc(D0,'wallets',U0)).catch(()=>{}),P0?F.deleteDoc(F.doc(D0,'ids',P0)):null,UN0?F.deleteDoc(F.doc(D0,'usernames',unKey(UN0))).catch(()=>{}):null,window.__ibZikirDocId?Promise.all([F.deleteDoc(F.doc(D0,'zikir',window.__ibZikirDocId(U0,UN0))),F.deleteDoc(F.doc(D0,'zikir',window.__ibZikirDocId(U0,'')))]).catch(()=>{}):null]);
+  await sil(F.doc(D0,'backups',U0));try{localStorage.removeItem('ib_bk_ok')}catch(e){}
   await F.deleteDoc(F.doc(D0,'users',U0));
   try{wUnsub&&wUnsub()}catch(e){}
   db=null;pid='';invOn=0;frOn=0;wReady=false;
@@ -13955,6 +13971,63 @@ html body #sGizli#sGizli .gk-grid .gk-hi[data-c] .gk-hr.win{position:static;flex
 <script id="ib-noplayer">window.__ibNoPlayer=function(){var t=document.getElementById('ibNoPl');if(!t){t=document.createElement('div');t.id='ibNoPl';t.setAttribute('role','alert');t.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;max-width:85%;width:max-content;padding:16px 24px;border-radius:18px;border:2px solid #ffd966;background:#1d1553;color:#fff;font:900 17px Nunito,system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px #000a;pointer-events:none';document.body.appendChild(t)}t.textContent='Oyuncu bulunamadı';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},2200)};</script>
 <style id="perf-hafif">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.sky *,#ayCard .ne{animation:none!important}button,.btn,[onclick]{touch-action:manipulation}</style>
 <style id="hizli-dokunma">button,.nh-it,.nh-it *{transition:none!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#nhHome .nh-it.nh-press{transform:scale(.97)!important;animation:none!important}#nhHome .nh-it.nh-press *{animation:none!important}</style>
+<script id="ibGoogleBag">
+/* Ayarlar: Google'a bağla + ilerlemeyi buluta yedekle / geri yükle */
+(function(){
+  var G='https://www.gstatic.com/firebasejs/10.12.2/',OK='ib_bk_ok',linking=false,last='',busy=false;
+  var get=function(k){try{return localStorage.getItem(k)||''}catch(e){return''}};
+  var box=document.getElementById('setm');if(!box||!window.ibFbAuth)return;
+  var btn=document.createElement('button');btn.type='button';btn.id='bGLink';
+  btn.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;width:min(82vw,320px);padding:12px;border-radius:16px;border:2px solid #ffd45a;background:#16308c;color:#fff;font:700 15px system-ui,sans-serif';
+  box.appendChild(btn);
+  function say(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top,0px));z-index:2147483600;padding:13px;border-radius:14px;background:#0b1952;border:1px solid #ffd45a;color:#fff;text-align:center;font:600 14px system-ui,sans-serif';document.body.appendChild(d);setTimeout(function(){d.remove()},4500)}
+  function paint(u){var on=!!u&&u.providerData.some(function(p){return p.providerId==='google.com'});btn.textContent=on?'Google hesabına bağlı ✓':'İlerlemeni korumak için Google’a bağla';btn.disabled=on}
+  async function ctx(){var a=await window.ibFbAuth(),m=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-firestore.js')]);await a.au.authStateReady();return{U:a.U,au:a.au,S:m[1],db:m[1].getFirestore(m[0].getApp())}}
+  function isG(u){return !!u&&u.providerData.some(function(p){return p.providerId==='google.com'})}
+  function snapshot(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^firebase|^ib_bk_|ntf/.test(k)||k===AUTH_KEY)continue;var v=localStorage.getItem(k);if(v.length<200000)o[k]=v}return JSON.stringify(o)}
+  async function save(){
+    if(busy||window.__ibWiping||!get(OK))return;busy=true;
+    try{var c=await ctx(),u=c.au.currentUser;if(isG(u)&&get(OK)===u.uid){var d=snapshot();if(d!==last){await c.S.setDoc(c.S.doc(c.db,'backups',u.uid),{data:d,t:c.S.serverTimestamp()});last=d}}}
+    catch(e){console.warn('yedek',e)}finally{busy=false}
+  }
+  async function check(c,u){
+    if(linking||!isG(u)||get(OK)===u.uid)return;
+    try{
+      var s=await c.S.getDoc(c.S.doc(c.db,'backups',u.uid));
+      if(s.exists()){
+        var o=JSON.parse(s.data().data);say('İlerlemen geri yükleniyor…');
+        Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k])});
+        localStorage.removeItem(AUTH_KEY);localStorage.setItem(OK,u.uid);
+        setTimeout(function(){location.reload()},900);
+      }else{localStorage.setItem(OK,u.uid);save()}
+    }catch(e){console.warn('geri yükleme',e)}
+  }
+  async function linked(c,u){
+    var p=u.providerData.find(function(x){return x.providerId==='google.com'});
+    localStorage.setItem(ACCOUNT_KEY,'google');localStorage.setItem(GOOGLE_SUB_KEY,p?p.uid:'');
+    localStorage.setItem(OK,u.uid);await u.getIdToken(true);paint(u);await save();say('Hesabın Google’a bağlandı. İlerlemen artık korunuyor.')
+  }
+  function fail(e){var k=e&&e.code||'';say(k==='auth/credential-already-in-use'||k==='auth/email-already-in-use'?'Bu Google hesabında başka bir kayıt var. Farklı bir hesap seç.':'Google’a bağlanamadı. İnterneti kontrol edip tekrar dene.');console.warn('bağlama',e)}
+  var native=window.onNativeGoogle;
+  window.onNativeGoogle=async function(token,err){
+    if(!linking)return native&&native(token,err);
+    try{if(err||!token){if(err!=='GetCredentialCancellationException')say('Google hesabı seçilemedi.');return}
+      var c=await ctx(),r=await c.U.linkWithCredential(c.au.currentUser,c.U.GoogleAuthProvider.credential(token));await linked(c,r.user)}
+    catch(e){fail(e)}finally{linking=false}
+  };
+  btn.onclick=async function(){
+    linking=true;
+    try{var c=await ctx();if(!c.au.currentUser)await c.U.signInAnonymously(c.au);
+      if(window.AndroidAuth){window.AndroidAuth.signIn();return}
+      var r=await c.U.linkWithPopup(c.au.currentUser,new c.U.GoogleAuthProvider());await linked(c,r.user);linking=false}
+    catch(e){linking=false;fail(e)}
+  };
+  paint(null);
+  if(/^https?:$/.test(location.protocol))ctx().then(function(c){c.U.onAuthStateChanged(c.au,function(u){paint(u);if(u)check(c,u)})}).catch(function(e){console.warn(e)});
+  setInterval(save,30000);document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
+  if(get(ACCOUNT_KEY)==='username'&&!get('ib_bk_hint'))setTimeout(function(){say('Telefon değiştirirsen kaybolmasın: Ayarlar’dan hesabını Google’a bağla.');try{localStorage.setItem('ib_bk_hint','1')}catch(e){}},8000);
+})();
+</script>
 </body>
 </html><style>
 /* Eski sürümden aktarılan Molla ve Cemaat joker tasarımı */

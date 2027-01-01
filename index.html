@@ -9089,7 +9089,30 @@ if(fmModal)fmModal.addEventListener('click',async e=>{
   }catch(e){console.warn('Saat eşitlenemedi',e)}
  }
  function beat(){if(db&&presRef&&uid)S.setDoc(presRef,{lastSeen:now(),active:true},{merge:true}).catch(()=>{})}
- async function join(gender,name,onPlayers,onRound){
+ /* Sınıfa yeni gelen için üst-orta "hayırla geldiniz" bildirimi */
+  let unGreet=null,seen=null,greetQ=[],greetT=null;
+  function showGreet(){
+   if(greetT||!greetQ.length)return;
+   const page=document.getElementById('onlineClassPage');if(!page)return;
+   const e=document.createElement('div');e.id='ocGreet';e.setAttribute('role','status');
+   e.textContent='Sınıfa hayırla geldiniz '+greetQ.shift();
+   e.style.cssText='position:absolute;z-index:60;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 100px);box-sizing:border-box;padding:10px 18px;border:2px solid #ffde9d;border-radius:18px;background:#0d0922f2;color:#ffe9a8;font:900 15px/1.3 Nunito,system-ui,sans-serif;text-align:center;box-shadow:0 6px 18px #000a;pointer-events:none';
+   page.appendChild(e);
+   greetT=setTimeout(()=>{e.remove();greetT=null;showGreet()},3000);
+  }
+  function greet(sn){
+   if(sn.metadata.fromCache)return;
+   const list=cleanPlayers(sn),first=!seen;
+   if(first){seen=new Set(list.map(x=>x.uid));greetQ.push(storedName())}
+   sn.docs.forEach(d=>{if(d.data().active===false)seen.delete(d.id)});
+   list.forEach(x=>{if(!seen.has(x.uid)){seen.add(x.uid);if(x.uid!==uid)greetQ.push(cleanName(x.name))}});
+   showGreet();
+  }
+  function stopGreet(){
+   if(unGreet)unGreet();unGreet=null;seen=null;greetQ=[];clearTimeout(greetT);greetT=null;
+   const e=document.getElementById('ocGreet');if(e)e.remove();
+  }
+  async function join(gender,name,onPlayers,onRound){
   await ready();sync();
   const g=gender===1?1:0;
   const pr=await withTimeout(S.getDoc(presRef),12000),pd=pr.exists()?pr.data():{};
@@ -9099,7 +9122,7 @@ if(fmModal)fmModal.addEventListener('click',async e=>{
   lastSn=null;
   unPlayers=S.onSnapshot(S.collection(db,'onlineClassRooms','main','presence'),sn=>{lastSn=sn;onPlayers(cleanPlayers(sn))},e=>console.warn('Online sınıf oyuncuları',e));
   unRound=S.onSnapshot(roundRef,sn=>onRound(sn.exists()?sn.data():null),e=>console.warn('Online sınıf turu',e));
-  clearInterval(heartbeat);heartbeat=setInterval(beat,18000);
+  stopGreet();unGreet=S.onSnapshot(S.collection(db,'onlineClassRooms','main','presence'),{includeMetadataChanges:true},greet,e=>console.warn('Karşılama',e));clearInterval(heartbeat);heartbeat=setInterval(beat,18000);
   /* Uygulaması çöken oyuncular başkaları için snapshot üretmez; elle süpür */
   clearInterval(pruneTimer);pruneTimer=setInterval(()=>{if(lastSn)onPlayers(cleanPlayers(lastSn))},10000);
   const keep=Number.isInteger(pd.seatIndex)&&pd.seatIndex>=0&&pd.gender===g;
@@ -9158,7 +9181,7 @@ if(fmModal)fmModal.addEventListener('click',async e=>{
   })
  }
  async function leave(){
-  clearInterval(heartbeat);heartbeat=null;clearInterval(pruneTimer);pruneTimer=null;
+  stopGreet();clearInterval(heartbeat);heartbeat=null;clearInterval(pruneTimer);pruneTimer=null;
   try{if(unPlayers)unPlayers();if(unRound)unRound()}catch(e){}
   unPlayers=null;unRound=null;
   /* Cevap hakkı bende kalmışsa serbest bırak ki oda kilitlenmesin */

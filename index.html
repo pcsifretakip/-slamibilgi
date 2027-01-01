@@ -13978,10 +13978,12 @@ html body #sGizli#sGizli .gk-grid .gk-hi[data-c] .gk-hr.win{position:static;flex
   var get=function(k){try{return localStorage.getItem(k)||''}catch(e){return''}};
   var box=document.getElementById('setm');if(!box||!window.ibFbAuth)return;
   var btn=document.createElement('button');btn.type='button';btn.id='bGLink';
-  btn.style.cssText='order:1;flex:0 0 100%;width:100%;box-sizing:border-box;padding:12px;border-radius:16px;border:2px solid #ffd45a;background:#16308c;color:#fff;font:700 15px system-ui,sans-serif';
+  btn.style.cssText='position:relative;z-index:3;order:0;flex:0 0 100%;width:100%;height:46px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:16px;border:1px solid rgba(160,140,255,.55);background:linear-gradient(180deg,#46379c,#2c2178);color:#fff;font:900 13px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-align:left;cursor:pointer;touch-action:manipulation';
+  btn.innerHTML='<b aria-hidden="true" style="flex:none;width:20px;text-align:center;color:#ffd36a;font-size:18px">G</b><span></span>';
+  var label=btn.lastChild;
   var out=document.getElementById('acctLogout');if(out)out.parentNode.insertBefore(btn,out);else box.appendChild(btn);
   function say(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top,0px));z-index:2147483600;padding:13px;border-radius:14px;background:#0b1952;border:1px solid #ffd45a;color:#fff;text-align:center;font:600 14px system-ui,sans-serif';document.body.appendChild(d);setTimeout(function(){d.remove()},4500)}
-  function paint(u){var on=!!u&&u.providerData.some(function(p){return p.providerId==='google.com'});btn.textContent=on?'Google hesabına bağlı ✓':'İlerlemeni korumak için Google’a bağla';btn.disabled=on}
+  function paint(u){var on=!!u&&u.providerData.some(function(p){return p.providerId==='google.com'});label.textContent=on?'Google hesabına bağlı ✓':'Google ile giriş yap';btn.disabled=on}
   async function ctx(){var a=await window.ibFbAuth(),m=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-firestore.js')]);await a.au.authStateReady();return{U:a.U,au:a.au,S:m[1],db:m[1].getFirestore(m[0].getApp())}}
   function isG(u){return !!u&&u.providerData.some(function(p){return p.providerId==='google.com'})}
   function snapshot(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^firebase|^ib_bk_|ntf/.test(k)||k===AUTH_KEY)continue;var v=localStorage.getItem(k);if(v.length<200000)o[k]=v}return JSON.stringify(o)}
@@ -14007,23 +14009,61 @@ html body #sGizli#sGizli .gk-grid .gk-hi[data-c] .gk-hr.win{position:static;flex
     localStorage.setItem(ACCOUNT_KEY,'google');localStorage.setItem(GOOGLE_SUB_KEY,p?p.uid:'');
     localStorage.setItem(OK,u.uid);await u.getIdToken(true);paint(u);await save();say('Hesabın Google’a bağlandı. İlerlemen artık korunuyor.')
   }
-  function fail(e){var k=e&&e.code||'';say(k==='auth/credential-already-in-use'||k==='auth/email-already-in-use'?'Bu Google hesabında başka bir kayıt var. Farklı bir hesap seç.':'Google’a bağlanamadı. İnterneti kontrol edip tekrar dene.');console.warn('bağlama',e)}
+  function fail(e){
+    var k=e&&e.code||'',m={
+      'auth/credential-already-in-use':'Bu Google hesabında başka bir kayıt var. Farklı bir hesap seç.',
+      'auth/email-already-in-use':'Bu Google hesabında başka bir kayıt var. Farklı bir hesap seç.',
+      'auth/unauthorized-domain':'Bu alan adı Firebase’de yetkili değil.',
+      'auth/operation-not-allowed':'Google girişi Firebase’de kapalı.',
+      'auth/network-request-failed':'İnternet bağlantısını kontrol et.'}[k];
+    if(k!=='auth/popup-closed-by-user'&&k!=='auth/cancelled-popup-request')say(m||'Google’a bağlanamadı ('+(k||e&&e.message||'bilinmeyen hata')+')');
+    console.warn('bağlama',e)
+  }
+  /* oturum yoksa normal giriş: buluttaki kayıt varsa üstüne yazılmaz, geri yüklenir */
+  async function entered(c,u){
+    var p=u.providerData.find(function(x){return x.providerId==='google.com'});
+    localStorage.setItem(ACCOUNT_KEY,'google');localStorage.setItem(GOOGLE_SUB_KEY,p?p.uid:'');
+    paint(u);linking=false;await check(c,u);say('Google ile giriş yapıldı.')
+  }
   var native=window.onNativeGoogle;
   window.onNativeGoogle=async function(token,err){
     if(!linking)return native&&native(token,err);
     try{if(err||!token){if(err!=='GetCredentialCancellationException')say('Google hesabı seçilemedi.');return}
-      var c=await ctx(),r=await c.U.linkWithCredential(c.au.currentUser,c.U.GoogleAuthProvider.credential(token));await linked(c,r.user)}
+      var c=await ctx(),cred=c.U.GoogleAuthProvider.credential(token);
+      if(c.au.currentUser)await linked(c,(await c.U.linkWithCredential(c.au.currentUser,cred)).user);
+      else await entered(c,(await c.U.signInWithCredential(c.au,cred)).user)}
     catch(e){fail(e)}finally{linking=false}
   };
+  var ready=null;
+  function warm(){return ctx().then(function(c){ready=c;return c})}
+  async function popup(c){
+    var pr=new c.U.GoogleAuthProvider(),u=c.au.currentUser;pr.setCustomParameters({prompt:'select_account'});
+    try{
+      if(u)await linked(c,(await c.U.linkWithPopup(u,pr)).user);
+      else await entered(c,(await c.U.signInWithPopup(c.au,pr)).user)
+    }catch(e){
+      if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){
+        sessionStorage.setItem('ib_link_redirect',u?'link':'in');
+        if(u)await c.U.linkWithRedirect(u,pr);else await c.U.signInWithRedirect(c.au,pr);
+        return}
+      throw e}
+  }
   btn.onclick=async function(){
-    linking=true;
-    try{var c=await ctx();if(!c.au.currentUser)await c.U.signInAnonymously(c.au);
+    if(!window.AndroidAuth&&!/^https?:$/.test(location.protocol)){say('Dosyadan açınca Google girişi çalışmaz. Siteyi http/https adresinden aç.');return}
+    if(linking)return;linking=true;
+    try{
       if(window.AndroidAuth){window.AndroidAuth.signIn();return}
-      var r=await c.U.linkWithPopup(c.au.currentUser,new c.U.GoogleAuthProvider());await linked(c,r.user);linking=false}
+      /* Firebase hazırsa pencere tıklamayla aynı anda açılır, tarayıcı engellemez */
+      await popup(ready||await warm());linking=false}
     catch(e){linking=false;fail(e)}
   };
   paint(null);
-  if(/^https?:$/.test(location.protocol))ctx().then(function(c){c.U.onAuthStateChanged(c.au,function(u){paint(u);if(u)check(c,u)})}).catch(function(e){console.warn(e)});
+  if(/^https?:$/.test(location.protocol))warm().then(async function(c){
+    var mode=sessionStorage.getItem('ib_link_redirect');
+    if(mode){sessionStorage.removeItem('ib_link_redirect');linking=true;
+      try{var r=await c.U.getRedirectResult(c.au);if(r&&r.user){if(mode==='link')await linked(c,r.user);else await entered(c,r.user)}}
+      catch(e){fail(e)}finally{linking=false}}
+    c.U.onAuthStateChanged(c.au,function(u){paint(u);if(u)check(c,u)})}).catch(function(e){console.warn(e)});
   setInterval(save,30000);document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
   if(get(ACCOUNT_KEY)==='username'&&!get('ib_bk_hint'))setTimeout(function(){say('Telefon değiştirirsen kaybolmasın: Ayarlar’dan hesabını Google’a bağla.');try{localStorage.setItem('ib_bk_hint','1')}catch(e){}},8000);
 })();

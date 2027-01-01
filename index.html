@@ -3776,7 +3776,7 @@ async function doDelete(localOnly){
     })(),60000).catch(e=>console.warn('arka plan hesap silme başarısız',e)).finally(()=>{window.__ibWiping=false});
     if(n)lbSet(lbGet().filter(r=>(r.n||'').toLocaleLowerCase('tr')!==n.toLocaleLowerCase('tr')));
     let users=[];try{users=JSON.parse(localStorage.getItem(USER_KEY)||'[]')}catch(e){}if(Array.isArray(users))localStorage.setItem(USER_KEY,JSON.stringify(users.filter(u=>String(u).toLocaleLowerCase('tr')!==n.toLocaleLowerCase('tr'))));
-    [NM_KEY,AV_KEY,RK_KEY,PTS_KEY,AUTH_KEY,ACCOUNT_KEY,GOOGLE_SUB_KEY,FACEBOOK_SUB_KEY,'islamQuizWalletV1','islamQuizJokersV1','islamQuizStarterJokersV1','ilimJourneyPointsV1','ilimTalebeClaimedV1','ilimEconomyV2','ilimJourneyAvatarV1','ilimResumeV1','islamibilgi_stats','ibRewardsV1','islamibilgi_pid','islamibilgi_wallet_pend','islamibilgi_fb_graph_uid'].forEach(k=>localStorage.removeItem(k));try{if(window.__ibWipeZikir)window.__ibWipeZikir(n,true)}catch(e){}
+    [NM_KEY,AV_KEY,RK_KEY,PTS_KEY,AUTH_KEY,ACCOUNT_KEY,GOOGLE_SUB_KEY,FACEBOOK_SUB_KEY,'islamQuizWalletV1','islamQuizJokersV1','islamQuizStarterJokersV1','ilimJourneyPointsV1','ilimTalebeClaimedV1','ilimEconomyV2','ilimJourneyAvatarV1','ilimResumeV1','islamibilgi_stats','ibRewardsV1','islamibilgi_pid','islamibilgi_wallet_pend','islamibilgi_fb_graph_uid','ibNameChangedV1'].forEach(k=>localStorage.removeItem(k));try{if(window.__ibWipeZikir)window.__ibWipeZikir(n,true)}catch(e){}
     isDeleting=false;clearAccountModals();if(window.__restoreLoginScreen)window.__restoreLoginScreen();else if(typeof show==='function')show('sLogin',true)
   }catch(e){console.warn('account deletion failed',e);isDeleting=false;
     const c=String(e&&e.code||'').toLowerCase();
@@ -4259,6 +4259,119 @@ function afterFacebook(user){
       console.warn('kullanıcı adı rezervasyonu yapılamadı',e);
       /* Doğrulama yapılamadıysa yeni ad ALINMAZ (taklit/çift ad önlemi) */
       ERR.textContent='Kullanıcı adı doğrulanamadı. İnternet bağlantını kontrol edip tekrar dene.';NMI.classList.remove('bad');void NMI.offsetWidth;NMI.classList.add('bad')})}
+  /* ===== Oyuncu adı: profilden yalnızca BİR KEZ değiştirilebilir ===== */
+  (function(){
+    var DONE='ibNameChangedV1',HINT='ibNameHintV1',busy=false;
+    var pm=document.getElementById('profm'),inp=document.getElementById('profNm'),hp=document.getElementById('hProf');
+    if(!pm||!inp||!hp)return;
+    function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+    function el(t,id,txt){var e=document.createElement(t);e.id=id;if(txt)e.textContent=txt;return e}
+    var st=document.createElement('style');
+    st.textContent='#profm #nmPen{position:absolute!important;margin:0!important;z-index:6;width:30px!important;height:30px!important;border-radius:50%;border:1.5px solid #ffd966;background:#3a2a8c;color:#ffe9a8;font:16px/1 sans-serif;padding:0;cursor:pointer}'
+    +'#profm #nmHint{position:absolute!important;margin:0!important;z-index:7;width:230px!important;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:#ffd966;color:#241a05;font:800 14px/1.35 Nunito,sans-serif;text-align:center;box-shadow:0 8px 20px #0008;cursor:pointer}'
+    +'#nmDlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:#040712d9}'
+    +'#nmDlg .c{width:min(100%,340px);padding:20px;border-radius:22px;background:#1d1465;border:1.5px solid #ffd966;color:#fff;text-align:center;font:700 15px/1.4 Nunito,sans-serif}'
+    +'#nmDlg input{width:100%;box-sizing:border-box;margin:12px 0 8px;padding:11px;border-radius:12px;border:1px solid #8f7cff;background:#0d0a33;color:#fff;font:800 18px Nunito,sans-serif;text-align:center}'
+    +'#nmDlg p{margin:0 0 10px;min-height:20px;color:#ffb3b3;font-size:13px}'
+    +'#nmDlg button{width:48%;margin:0 1%;padding:11px;border:0;border-radius:12px;font:900 15px Nunito,sans-serif;background:#57508f;color:#fff}#nmDlg button.ok{background:#ffd966;color:#241a05}';
+    document.head.appendChild(st);
+    function drop(id){var e=document.getElementById(id);if(e)e.remove()}
+    function clean(v){return String(v).normalize('NFC').replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşüÂÎÛâîû]/g,'').slice(0,12)}
+    function host(){return inp.closest('[role="dialog"],[aria-modal="true"]')||inp.parentElement}
+    function pos(e,x,y){e.style.setProperty('left',x+'px','important');e.style.setProperty('top',y+'px','important')}
+    function place(){
+      var pen=document.getElementById('nmPen');if(!pen)return;
+      var box=pen.parentNode,m=box.getBoundingClientRect(),r=inp.getBoundingClientRect(),y=r.top-m.top+box.scrollTop-box.clientTop;
+      var cs=getComputedStyle(inp),cx=document.createElement('canvas').getContext('2d');cx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+      var tw=cx.measureText(inp.value).width,end=cs.textAlign==='center'?r.width/2+tw/2:(parseFloat(cs.paddingLeft)||0)+tw;
+      pos(pen,r.left-m.left+Math.min(end+10,r.width-30),y+r.height/2-15);
+      var h=document.getElementById('nmHint');
+      if(h)pos(h,Math.max(8,Math.min(m.width-238,r.left-m.left+r.width/2-115)),y+r.height+8);
+    }
+    function show(){
+      drop('nmPen');drop('nmHint');inp.style.cursor='';
+      if(!get(NM_KEY)||get(DONE))return;
+      var pen=el('button','nmPen','✎');pen.type='button';pen.setAttribute('aria-label','Adını değiştir');
+      pen.onclick=function(e){e.stopPropagation();dialog()};var box=host();if(getComputedStyle(box).position==='static')box.style.position='relative';box.appendChild(pen);inp.style.cursor='pointer';
+      if(!get(HINT)){
+        var h=el('div','nmHint','Adını buradan bir kez değiştirebilirsin ✎');
+        h.onclick=function(e){e.stopPropagation();h.remove()};box.appendChild(h);
+        try{localStorage.setItem(HINT,'1')}catch(e){}
+        setTimeout(function(){if(h.parentNode)h.remove()},6000);
+      }
+      place();setTimeout(place,300);
+    }
+    inp.addEventListener('click',function(){if(document.getElementById('nmPen'))dialog()});
+    hp.addEventListener('click',show);
+    hp.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')show()});
+    window.addEventListener('resize',place);
+    function dialog(){
+      drop('nmHint');drop('nmDlg');
+      var d=el('div','nmDlg');
+      d.innerHTML='<div class="c" role="dialog" aria-modal="true">Yeni oyuncu adın<br><small>Dikkat: yalnızca bir kez değiştirebilirsin.</small><input maxlength="12" autocomplete="off" aria-label="Yeni oyuncu adı"><p></p><button type="button">Vazgeç</button><button type="button" class="ok">Değiştir</button></div>';
+      document.body.appendChild(d);
+      var i=d.querySelector('input'),msg=d.querySelector('p'),b=d.querySelectorAll('button'),sure='';
+      b[0].onclick=function(){if(!busy)d.remove()};
+      i.oninput=function(){var c=clean(i.value);if(c!==i.value)i.value=c;sure='';b[1].textContent='Değiştir';msg.textContent=''};
+      b[1].onclick=function(){
+        if(busy)return;
+        var n=clean(i.value),old=get(NM_KEY);
+        if(n.length<3){msg.textContent='Ad en az 3 karakter olmalı.';return}
+        if(n===old){msg.textContent='Bu zaten senin adın.';return}
+        if(isBlockedUsername(n)||isReservedUsername(n)){msg.textContent='Bu kullanıcı adı kullanılamaz.';return}
+        if(!navigator.onLine){msg.textContent='Ad değiştirmek için internete bağlanmalısın.';return}
+        if(sure!==n){sure=n;b[1].textContent='Eminim';msg.textContent='Adın "'+n+'" olacak. Bir daha değiştiremezsin.';return}
+        busy=true;msg.textContent='Kontrol ediliyor…';
+        var to=new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},12000)});
+        Promise.race([cloud(old,n),to]).then(function(r){
+          if(r==='taken'){busy=false;msg.textContent='Bu ad daha önce alınmış. Başka bir ad seç.';return}
+          if(r==='used'){busy=false;try{localStorage.setItem(DONE,'1')}catch(e){}msg.textContent='Ad değiştirme hakkını daha önce kullandın.';drop('nmPen');return}
+          local(old,n);msg.style.color='#a8ffbf';msg.textContent='Adın değiştirildi ✓';
+          setTimeout(function(){location.reload()},1200);
+        }).catch(function(e){busy=false;console.warn('ad değiştirme',e);msg.textContent='Ad değiştirilemedi. İnternetini kontrol edip tekrar dene.'});
+      };
+      i.focus();
+    }
+    async function cloud(old,n){
+      /* file:// gibi ortamlarda Firebase kontrolü yapılmaz (giriş ekranıyla aynı davranış) */
+      if(!/^https?:$/.test(location.protocol))return 'ok';
+      var GU='https://www.gstatic.com/firebasejs/10.12.2/';
+      var fa=await window.ibFbAuth(),U=fa.U,au=fa.au;
+      await au.authStateReady();if(!au.currentUser)await U.signInAnonymously(au);
+      var uid=au.currentUser.uid;
+      var mods=await Promise.all([import(GU+'firebase-app.js'),import(GU+'firebase-firestore.js')]),S=mods[1];
+      var db=S.getFirestore(mods[0].getApp());
+      var nref=S.doc(db,'usernames',nameKey(n)),oref=S.doc(db,'usernames',nameKey(old)),uref=S.doc(db,'users',uid);
+      var res=await S.runTransaction(db,async function(tx){
+        var ns=await tx.get(nref),os=await tx.get(oref),us=await tx.get(uref),u=us.exists()?us.data():{};
+        if(u.nameChanged)return u.name===n?'ok':'used';
+        if(ns.exists()&&ns.data().uid!==uid)return 'taken';
+        tx.set(nref,{uid:uid,name:n,t:S.serverTimestamp()});
+        tx.set(uref,{name:n,nameChanged:true},{merge:true});
+        if(os.exists()&&os.data().uid===uid&&oref.path!==nref.path)tx.delete(oref);
+        return 'ok'});
+      /* buluttaki zikir kaydını yeni ada taşı */
+      if(res==='ok'&&window.__ibZikirDocId)try{
+        var a=S.doc(db,'zikir',window.__ibZikirDocId(uid,old)),z=S.doc(db,'zikir',window.__ibZikirDocId(uid,n));
+        if(a.path!==z.path){var s=await S.getDoc(a);if(s.exists()){await S.setDoc(z,s.data());await S.deleteDoc(a)}}
+      }catch(e){console.warn('zikir taşıma',e)}
+      return res;
+    }
+    function local(old,n){
+      try{
+        var low=function(x){return String(x).trim().toLocaleLowerCase('tr')},a='_'+encodeURIComponent(low(old)),b='_'+encodeURIComponent(low(n));
+        /* isme bağlı zikir kayıtlarını taşı */
+        if(a!==b){var keys=[];for(var i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+          keys.forEach(function(k){if(k.indexOf('maneviYolculuk')!==0)return;var p=k.indexOf(a);if(p<0)return;var rest=k.slice(p+a.length);if(rest&&rest[0]!=='_'&&rest[0]!=='|')return;
+            localStorage.setItem(k.slice(0,p)+b+rest,localStorage.getItem(k));localStorage.removeItem(k)})}
+        var us=[];try{us=JSON.parse(get(USER_KEY)||'[]')}catch(e){}if(!Array.isArray(us))us=[];
+        us=us.filter(function(u){return low(u)!==low(old)&&low(u)!==low(n)});us.push(n);localStorage.setItem(USER_KEY,JSON.stringify(us));
+        lbSet(lbGet().map(function(r){if(low(r.n||'')===low(old))r.n=n;return r}));
+        localStorage.setItem(NM_KEY,n);localStorage.setItem(DONE,'1');
+      }catch(e){console.warn(e)}
+      homeUpd();inp.value=n;drop('nmPen');
+    }
+  })();
   function finishGo(n){
     try{
       var current=localStorage.getItem(NM_KEY)||'',wanted=n.toLocaleLowerCase('tr'),users=JSON.parse(localStorage.getItem(USER_KEY)||'[]');if(!Array.isArray(users))users=[];
@@ -6809,14 +6922,20 @@ window.ibSpendGold=function(n){n=n|0;if(n<=0||wallet()<n)return false;set(CKEY,w
 function payAnswer(q){const e=eco(),k=qid(q);if(e.aq[k])return false;e.aq[k]=1;saveEco(e);set(PKEY,points()+10);set(CKEY,wallet()+2);return true}
 function payBonus(){const e=eco(),ids=questions.map(qid),fresh=ids.length===10&&ids.every(i=>!e.cq[i]);ids.forEach(i=>e.cq[i]=1);saveEco(e);if(!fresh)return false;set(PKEY,points()+20);set(CKEY,wallet()+10);return true}
 const ILIM_LIVES_KEY='ilimJourneyLivesV1';
-const ILIM_TS='ilimLivesTsV1',ILIM_REGEN=20*60*1000;
+const ILIM_W='ilimWaitV2',ILIM_REGEN=20*60*1000;
+/* Android: telefon açıldığından beri geçen süre; saat değiştirilince oynamaz */
+function ilimClock(){const A=window.AndroidAuth;return A&&A.elapsedRealtime?{t:Number(A.elapsedRealtime()),native:true}:{t:Date.now(),native:false}}
+function ilimWaitSet(left,t){localStorage.setItem(ILIM_W,JSON.stringify({left:left,t:t}))}
+function ilimWaitLeft(){const c=ilimClock();let w=null;try{w=JSON.parse(localStorage.getItem(ILIM_W)||'null')}catch(e){}
+if(!w){ilimWaitSet(ILIM_REGEN,c.t);return ILIM_REGEN}
+let d=c.t-w.t;if(d<0)d=c.native?c.t:0;/* küçükse telefon yeniden başlamış */
+const left=Math.max(0,w.left-d);ilimWaitSet(left,c.t);return left}
 function savedIlimLives(){try{const raw=localStorage.getItem(ILIM_LIVES_KEY);let n=(raw===null||raw==='')?3:Number(raw);n=Number.isFinite(n)?Math.max(0,Math.min(3,n)):3;
-const now=Date.now();let ts=+localStorage.getItem(ILIM_TS)||0;
-if(n<3){if(!ts||ts>now){ts=now}const k=Math.floor((now-ts)/ILIM_REGEN);if(k>0){n=Math.min(3,n+k);ts+=k*ILIM_REGEN;localStorage.setItem(ILIM_LIVES_KEY,String(n))}localStorage.setItem(ILIM_TS,String(ts))}
+if(n<=0&&ilimWaitLeft()<=0){n=3;localStorage.setItem(ILIM_LIVES_KEY,'3');localStorage.removeItem(ILIM_W)}
 return n}catch(e){return 3}}
-function saveIlimLives(){try{const v=Math.max(0,Math.min(3,lives)),old=savedIlimLives();if(old>=3&&v<3)localStorage.setItem(ILIM_TS,String(Date.now()));localStorage.setItem(ILIM_LIVES_KEY,String(v))}catch(e){}}
-setInterval(function(){const el=document.getElementById('ilimCd');if(!el)return;if(savedIlimLives()>0){el.textContent='Canın doldu!';el.previousElementSibling.textContent='Ana sayfaya dön';return}
-const t=+localStorage.getItem(ILIM_TS)||Date.now(),sn=Math.max(0,Math.ceil((t+ILIM_REGEN-Date.now())/1000));el.textContent=String(Math.floor(sn/60)).padStart(2,'0')+':'+String(sn%60).padStart(2,'0')},500);
+function saveIlimLives(){try{const v=Math.max(0,Math.min(3,lives)),old=savedIlimLives();if(old>0&&v===0)ilimWaitSet(ILIM_REGEN,ilimClock().t);localStorage.setItem(ILIM_LIVES_KEY,String(v))}catch(e){}}
+setInterval(function(){const el=document.getElementById('ilimCd');if(!el)return;if(savedIlimLives()>0){el.textContent='Canların doldu!';el.previousElementSibling.textContent='Ana sayfaya dön';return}
+const sn=Math.ceil(ilimWaitLeft()/1000);el.textContent=String(Math.floor(sn/60)).padStart(2,'0')+':'+String(sn%60).padStart(2,'0')},500);
 let lives=savedIlimLives(),adsRound=0;
 const MAX_ROUND_ADS=3,AD_DAY_MAX=5,ADK='ilimAdJokerDayV1';
 function adToday(){try{const x=JSON.parse(localStorage.getItem(ADK)||'{}');const d=new Date().toISOString().slice(0,10);return x.d===d?(x.n||0):0}catch(e){return 0}}
@@ -6862,7 +6981,7 @@ function irGameOver(n,o,parent){
  const PLAY=sq('#1d63c9','<path d="M12 8.5v15l12-7.5z" fill="#fff"/>');
  const NEW=sq('#0e3f91','<path d="M13 9h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8M7 16h11M14.5 12.5 18 16l-3.5 3.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
  const X='<svg class="go-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6l20 20M26 6L6 26" stroke="#ef3340" stroke-width="7" stroke-linecap="round"/></svg>';
- let h='<div class="go-card"><div class="ib-hearts" role="img" aria-label="0 can"><svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg><svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg><svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg></div><div class="ib-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>1 can için kalan süre</span><b id="ilimCd">--:--</b></div><div class="go-sub">Bu turda '+n+' doğru yaptın. Kazandığın ilim puanları duruyor.'+'</div><div class="go-btns">';
+ let h='<div class="go-card"><div class="ib-hearts" role="img" aria-label="0 can"><svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg><svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg><svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg></div><div class="ib-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>3 can için kalan süre</span><b id="ilimCd">--:--</b></div><div class="go-sub">Bu turda '+n+' doğru yaptın. Kazandığın ilim puanları duruyor.'+'</div><div class="go-btns">';
  if(o.ad)h+='<button type="button" class="go-b go-ad" data-k="ad">'+PLAY+'<span>Reklam izle · 3 hakla devam et</span></button>';
  if(o.wrong)h+='<button type="button" class="go-b go-wr" data-k="wrong">'+X+'<span>Yanlışlarımı gör ('+o.wrongN+')</span></button>';
  h+='</div><button type="button" class="go-home" data-k="home" aria-label="Ana Sayfa"></button></div>';
@@ -9433,6 +9552,10 @@ if(fmModal)fmModal.addEventListener('click',async e=>{
   st.onchange=function(){if(st.state==='granted')geo()};
  }).catch(function(){})}}catch(e){}
  SI(geo,3*3600000);
+ /* Android, konum izni varken bunu çağırır */
+ window.__ezanRefreshLocation=geo;
+ /* Kayıtlı konum varsa bildirim listesini her açılışta yenile */
+ publishNativeSchedule();
 
 })();
 </script>
@@ -14703,11 +14826,21 @@ window.EXTRA_DAILY_QUESTIONS=(Array.isArray(window.EXTRA_DAILY_QUESTIONS)?window
       ],{duration:850,delay:i*90,easing:'cubic-bezier(.5,0,.75,.4)',fill:'both'});
       a.onfinish=(function(c){return function(){if(c.parentNode)c.parentNode.removeChild(c);if(my===sess)bump();if(--left===0)done()}})(c)}}
   /* ---- 3 can sistemi ---- */
-  /* Canlar günün sonuna kadar kayıtlı kalır: oyundan çıkıp girmek can yenilemez (gece 00:00'da 3'e döner) */
+  /* Oyundan çıkıp girmek can yenilemez; canlar bitince 5 saat sonra 3'e döner */
   var LK='islamibilgiDailyLivesV1';
   function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-  function loadLives(){try{var x=JSON.parse(localStorage.getItem(LK)||'{}');if(x.d===today())return{l:Math.max(0,Math.min(3,+x.l)),a:Math.max(0,+x.a||0)}}catch(e){}return{l:3,a:0}}
-  function saveLives(){try{localStorage.setItem(LK,JSON.stringify({d:today(),l:lives,a:adsUsed}))}catch(e){}}
+  var DW='islamibilgiDailyWaitV1',DREGEN=5*60*60*1000;
+  /* Android'de saat ayarından etkilenmeyen süre; tarayıcıda normal saat */
+  function clk(){var A=window.AndroidAuth;return A&&A.elapsedRealtime?{t:Number(A.elapsedRealtime()),n:true}:{t:Date.now(),n:false}}
+  function waitSet(left,t){localStorage.setItem(DW,JSON.stringify({left:left,t:t}))}
+  function waitLeft(){var c=clk(),w=null;try{w=JSON.parse(localStorage.getItem(DW)||'null')}catch(e){}
+    if(!w){waitSet(DREGEN,c.t);return DREGEN}
+    var d=c.t-w.t;if(d<0)d=c.n?c.t:0;var left=Math.max(0,w.left-d);waitSet(left,c.t);return left}
+  window.__dailyWaitLeft=waitLeft;
+  /* joker reklam hakkı günlük kalır; canlar 5 saatlik sayaçla dolar */
+  function loadLives(){var a=0;try{var x=JSON.parse(localStorage.getItem(LK)||'null');if(x){if((x.ad||x.d)===today())a=+x.a||0;
+    if(!(x.d&&x.d!==today())){var l=Math.max(0,Math.min(3,+x.l));if(l>0)return{l:l,a:a};if(waitLeft()>0)return{l:0,a:a}}}localStorage.removeItem(DW)}catch(e){}return{l:3,a:a}}
+  function saveLives(){try{if(lives>0)localStorage.removeItem(DW);else waitLeft();localStorage.setItem(LK,JSON.stringify({l:lives,a:adsUsed,ad:today()}))}catch(e){}}
   function paintHearts(){var h=$('dpHearts');if(!h)return;var t='';for(var i=0;i<3;i++)t+='<span class="dp-heart'+(i<lives?'':' lost')+'">'+(window.kdlSvg?kdlSvg(i<lives?'on':'off'):(i<lives?'\u2764\ufe0f':'\ud83d\udda4'))+'</span>';h.innerHTML=t}
   function hideGo(){var g=$('irGoModal');if(g)g.classList.remove('show');var d=$('dpGo');if(d)d.classList.remove('on');var w=$('dpWrongs');if(w)w.classList.remove('on')}
   function showWrongs(){
@@ -20660,6 +20793,10 @@ if(!addCard()){var n=0,t=setInterval(function(){if(addCard()||++n>120)clearInter
 /* Arkadaşlarım: profil modalından kaldırıldı, ana sayfa alt menüsüne taşındı */
 #pfFriendsTab{display:none!important}
 html body #hcHome .hc-nav .hc-rw-fr{--rgb:82,223,255}
+/* Internet yokken alt menudeki Arkadaslar pasif gorunur */
+html.ib-off body #sLogin#sLogin#sLogin #hcHome#hcHome .hc-nav button.hc-rw-fr.hc-rw-fr{filter:grayscale(1) brightness(.6)!important;position:relative!important}
+html.ib-off body #sLogin#sLogin#sLogin #hcHome#hcHome .hc-nav button.hc-rw-fr>i.ib-wifi.ib-wifi{display:flex!important;top:0!important;right:4px!important;width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important}
+html.ib-off body #sLogin#sLogin#sLogin #hcHome#hcHome .hc-nav button.hc-rw-fr>i.ib-wifi svg{width:14px!important;height:14px!important}
 </style>
 <script id="nav-friends-js">
 (function(){
@@ -28770,7 +28907,7 @@ button:active:not(:disabled){opacity:.75}
 </style>
 
 <style id="offline-lock-css">
-html.ib-off .c-online,html.ib-off .c-rank,html.ib-off #bOnline,html.ib-off .hc-online,html.ib-off #bLbL,html.ib-off #bLb,html.ib-off .hc-rank-card,html.ib-off #onlineClassBtn,html.ib-off .nh-it[aria-label="Online Sınıf"],html.ib-off .nh-it[aria-label="En Yakın Camiler"],html.ib-off #openMosques{filter:grayscale(1) brightness(.6)!important}
+html.ib-off .c-online,html.ib-off .c-rank,html.ib-off #bOnline,html.ib-off .hc-online,html.ib-off #bLbL,html.ib-off #bLb,html.ib-off .hc-rank-card,html.ib-off #onlineClassBtn,html.ib-off .nh-it[aria-label="Online Sınıf"],html.ib-off .nh-it[aria-label="En Yakın Camiler"],html.ib-off #openMosques,html.ib-off .hc-rw-fr{filter:grayscale(1) brightness(.6)!important}
 #ibNetToast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78vw,320px);box-sizing:border-box;z-index:2147483647;background:#1d1d24;color:#fff;border:1px solid #777;border-radius:18px;padding:24px 18px;flex-direction:column;align-items:center;gap:14px;text-align:center;font:600 16px/1.4 sans-serif;pointer-events:none;display:none}
 #ibNetToast svg{width:56px;height:56px;color:#ffcf5a}
 html i.ib-wifi.ib-wifi{position:absolute!important;top:6px!important;right:8px!important;left:auto!important;bottom:auto!important;width:26px!important;height:26px!important;border-radius:50%;background:#fff;color:#000;display:flex!important;align-items:center;justify-content:center;z-index:5;pointer-events:none}
@@ -28778,7 +28915,7 @@ i.ib-wifi svg{width:18px!important;height:18px!important}
 </style>
 <script id="offline-lock-js">
 (function(){
-var LOCK='.c-online,.c-rank,#bOnline,.hc-online,#bLbL,#bLb,.hc-rank-card,#onlineClassBtn,.nh-it[aria-label="Online Sınıf"],.nh-it[aria-label="En Yakın Camiler"],#openMosques',tm;
+var LOCK='.c-online,.c-rank,#bOnline,.hc-online,#bLbL,#bLb,.hc-rank-card,#onlineClassBtn,.nh-it[aria-label="Online Sınıf"],.nh-it[aria-label="En Yakın Camiler"],#openMosques,.hc-rw-fr',tm;
 var WIFI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16.2a5 5 0 0 1 6 0M12 20h.01M3 3l18 18"/></svg>';
 function badges(){var off=!navigator.onLine;document.querySelectorAll(LOCK).forEach(function(el){var b=el.querySelector('i.ib-wifi');if(off&&!b){if(getComputedStyle(el).position==='static')el.style.position='relative';b=document.createElement('i');b.className='ib-wifi';b.innerHTML=WIFI;el.appendChild(b)}else if(!off&&b)b.remove()})}
 setInterval(badges,700);
@@ -28823,10 +28960,12 @@ html body #irGoModal#irGoModal .go-home{display:flex!important;align-items:cente
 </style>
 <script id="ib-daily-go-js">
 (function(){
-var H='<svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg>',day='';
-function tick(){var b=document.getElementById('ibDailyCd');if(!b)return;var n=new Date();if(n.toDateString()!==day){b.previousSibling.textContent='Canların yenilendi';b.textContent='Ana sayfaya dön';return}
-var s=Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000);b.textContent=[s/3600,s%3600/60,s%60].map(function(v){return String(Math.floor(v)).padStart(2,'0')}).join(':')}
-window.ibDailyGo=function(ref){var old=document.getElementById('ibDaily');if(old)old.remove();day=new Date().toDateString();var d=document.createElement('div');d.id='ibDaily';d.innerHTML='<div class="h" role="img" aria-label="0 can">'+H+H+H+'</div><div class="t"><span>Canların yenilenmesine</span><b id="ibDailyCd"></b></div>';ref.parentNode.insertBefore(d,ref);tick()};
+var H='<svg viewBox="0 0 24 24"><path d="M12 21S3 15.4 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.4 12 21 12 21Z"/><path class="ib-cr" d="m12 6-2 5 4 3-2 4"/></svg>';
+function tick(){var b=document.getElementById('ibDailyCd');if(!b||!window.__dailyWaitLeft)return;
+if(!localStorage.getItem('islamibilgiDailyWaitV1'))return;var ms=window.__dailyWaitLeft();
+if(ms<=0){b.previousSibling.textContent='Canların doldu';b.textContent='Ana sayfaya dön';return}
+var s=Math.ceil(ms/1000);b.textContent=[s/3600,s%3600/60,s%60].map(function(v){return String(Math.floor(v)).padStart(2,'0')}).join(':')}
+window.ibDailyGo=function(ref){var old=document.getElementById('ibDaily');if(old)old.remove();var d=document.createElement('div');d.id='ibDaily';d.innerHTML='<div class="h" role="img" aria-label="0 can">'+H+H+H+'</div><div class="t"><span>Canların yenilenmesine</span><b id="ibDailyCd"></b></div>';ref.parentNode.insertBefore(d,ref);tick()};
 setInterval(tick,1000);
 })();
 </script>
